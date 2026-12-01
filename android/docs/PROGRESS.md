@@ -259,6 +259,9 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
   - Pausa do laranja cheio no começar treino: 450 ms.
   - Faixas sólidas atrás da barra de status e dos botões de navegação.
   - Conferido no AVD: ordem reps × kg, ajuste da série feita no descanso e desfazer mantendo 11.
+  - Release de 1 dez (`~/Downloads/treino-release-2026-12-01.apk`) instalado por cima no S23 com os
+    dados mantidos; screencap da Evolução rolada com as faixas sólidas atrás da barra de status e dos
+    três botões.
 
 ## Decisões tomadas sozinho
 
