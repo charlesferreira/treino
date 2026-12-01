@@ -19,7 +19,7 @@ class GymFeedbackTest {
     @Test
     fun `bodyweight sets read as reps`() {
         assertEquals("12 reps", setText(set(0.0, 12)))
-        assertEquals("25 × 12", setText(set(25.0, 12)))
+        assertEquals("12 × 25", setText(set(25.0, 12)))
         assertEquals("15 reps", loggedSummary(listOf(set(0.0, 12), set(0.0, 15, 1)), emptyList()))
         assertTrue(exercise(Equipment.BODYWEIGHT).bodyweight)
     }
@@ -27,9 +27,9 @@ class GymFeedbackTest {
     @Test
     fun `unilateral counts two sides on a cable, never on a barbell or the body`() {
         assertEquals("Unilateral", twoSidesTag(exercise(Equipment.CABLE, two = true)))
-        assertEquals("kg/lado", unitLabel(exercise(Equipment.CABLE, two = true)))
+        assertEquals("kg", unitLabel(exercise(Equipment.CABLE, two = true)))
         assertEquals("Halteres 2×", twoSidesTag(exercise(Equipment.DUMBBELL, two = true)))
-        assertEquals("kg/halter", unitLabel(exercise(Equipment.DUMBBELL, two = true)))
+        assertEquals("kg", unitLabel(exercise(Equipment.DUMBBELL, two = true)))
         assertNull(twoSidesTag(exercise(Equipment.CABLE)))
         assertEquals("Cabo, unilateral", equipmentTag(exercise(Equipment.CABLE, two = true)))
 

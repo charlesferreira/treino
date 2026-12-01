@@ -9,6 +9,7 @@ import dev.charlesferreira.treino.data.Settings
 import dev.charlesferreira.treino.data.TreinoRepository
 import dev.charlesferreira.treino.domain.Exercise
 import dev.charlesferreira.treino.domain.Session
+import dev.charlesferreira.treino.domain.SetEntry
 import dev.charlesferreira.treino.domain.Steps
 import dev.charlesferreira.treino.domain.Workout
 import dev.charlesferreira.treino.domain.WorkoutItem
@@ -279,16 +280,24 @@ class TodayViewModel(
         viewModelScope.launch { repository.updateSet(id, weightKg, reps) }
     }
 
+    /** The rest sheet's steppers: they fix the set just logged, the rest keeps running. */
+    fun stepLoggedSet(set: SetEntry, exercise: Exercise, weight: Boolean, up: Boolean) {
+        val kg = if (!weight) set.weightKg else if (up) Steps.up(set.weightKg, exercise) else Steps.down(set.weightKg, exercise)
+        val reps = if (weight) set.reps else max(0, set.reps + if (up) 1 else -1)
+        viewModelScope.launch { repository.updateSet(set.id, kg, reps) }
+    }
+
     /**
      * "Desfazer" in the rest sheet: the most recent set of today goes, and the rest it started
-     * stops. The exercise it belonged to opens again.
+     * stops. The exercise it belonged to opens again, with that set's load and reps still in the
+     * row (not the last session's).
      */
     fun undoLastSet() {
         val ui = state.value ?: return
-        val (item, set) = ui.items.flatMap { item -> item.sets.map { item to it } }
-            .maxByOrNull { (_, set) -> set.loggedAt ?: Long.MIN_VALUE } ?: return
+        val (item, set) = ui.lastLogged() ?: return
         RestTimer.skip(app)
         selectedItemId.value = item.item.id
+        setEdits.update { it + (DraftKey(item.item.id, set.position) to SetDraft(set.weightKg, set.reps)) }
         viewModelScope.launch { repository.deleteSet(set.id) }
     }
 

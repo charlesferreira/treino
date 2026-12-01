@@ -5,7 +5,7 @@ package dev.charlesferreira.treino.timer
  * the Phase 0 spike screen passes sample data.
  *
  * [setNumber]/[setCount] describe the set that comes after the rest ("série 2 de 2"), and
- * [target] is its prefilled load and reps ("16 kg × 10"). The app's rest screens also show
+ * [target] is its prefilled load and reps ("10 × 16 kg"). The app's rest screens also show
  * [nextShort] ("16 × 10") and the set just logged ([loggedLabel] "Série 1", [loggedValue] "16 × 11").
  */
 data class RestRequest(

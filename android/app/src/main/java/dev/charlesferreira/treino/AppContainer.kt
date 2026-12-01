@@ -54,6 +54,7 @@ class TreinoApp : Application() {
         container = AppContainer(this)
         // The timer keeps its own copy of the switches (receivers read it in a fresh process).
         container.appScope.launch { container.settings.syncTimer() }
+        container.appScope.launch { container.repository.fixBarOrDumbbell() }
         // Set here, so a notification button in a fresh process finds them.
         RestNotifications(this).createChannels()
         RestTimer.setLogHandler = SetLogHandler { _, _ -> container.workoutTimer.logNextFromNotification() }

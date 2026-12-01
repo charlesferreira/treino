@@ -80,6 +80,6 @@ private fun sampleRequest(durationMs: Long) = RestRequest(
     exerciseName = "Rosca martelo",
     setNumber = 2,
     setCount = 2,
-    target = "16 kg × 10",
+    target = "10 × 16 kg",
     progress = WorkoutProgress(setsPerExercise = listOf(3, 3, 2, 2, 2, 2, 2), setsDone = 9),
 )

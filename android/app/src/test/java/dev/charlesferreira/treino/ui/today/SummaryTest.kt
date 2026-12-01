@@ -65,7 +65,7 @@ class SummaryTest {
         assertEquals("2026-11-19", ui.previousDate)
         // Only what went up, in workout order; the note is a fact, never a recommendation.
         assertEquals(
-            listOf(LiftUi("Rosca martelo", 14.0, 16.0, "por halter"), LiftUi("Puxada supinada", 59.0, 64.0, "+1 placa")),
+            listOf(LiftUi("Rosca martelo", 14.0, 16.0, "+2 kg"), LiftUi("Puxada supinada", 59.0, 64.0, "+1 placa")),
             ui.lifts,
         )
         assertEquals(((ui.volumeKg - ui.previousVolumeKg!!) / ui.previousVolumeKg!! * 100).let { Math.round(it).toInt() }, ui.volumeChangePercent)

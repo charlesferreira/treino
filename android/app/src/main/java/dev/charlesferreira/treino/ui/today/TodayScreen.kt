@@ -118,15 +118,21 @@ fun TodayScreen(
                 override fun onUndo() = vm.undoLastSet()
             }
         }
-        val nextItem = ui.nextUp()?.item?.takeIf { !it.isTime }
+        // The rest sheet fixes the set that started the rest (a wrong number is noticed right after).
+        val logged = ui.lastLogged()
         RestLayer(
             restView,
             rest,
             restActions,
-            next = nextItem?.let { item ->
+            loggedValue = logged?.second?.let(::setText),
+            next = logged?.let { (item, set) ->
                 {
-                    val draft = edits[item.draftKey()] ?: item.defaultSetDraft(ui.session?.id)
-                    NextSetSteppers(item, draft, onStepWeight = { up -> vm.stepWeight(item, up) }, onStepReps = { up -> vm.stepReps(item, up) })
+                    SetSteppers(
+                        item.exercise,
+                        SetDraft(set.weightKg, set.reps),
+                        onStepWeight = { up -> vm.stepLoggedSet(set, item.exercise, weight = true, up = up) },
+                        onStepReps = { up -> vm.stepLoggedSet(set, item.exercise, weight = false, up = up) },
+                    )
                 }
             },
         )

@@ -76,8 +76,8 @@ fun buildDayDetail(
     )
 }
 
-/** "18 × 10". */
-fun setText(set: SetEntry): String = "${PtBr.number(set.weightKg)} × ${set.reps}"
+/** "10 × 18": reps first. */
+fun setText(set: SetEntry): String = "${set.reps} × ${PtBr.number(set.weightKg)}"
 
 /** "35 min, 5,2 km, esteira". */
 fun timeText(time: TimeEntry): String =

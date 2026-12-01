@@ -11,7 +11,7 @@ class RestMathTest {
     private val progress = WorkoutProgress(listOf(3, 3, 2, 2, 2, 2, 2), setsDone = 9)
 
     private fun rest(durationMs: Long, now: Long) = RestState.start(
-        RestRequest(durationMs, "Superior B", "Rosca martelo", 2, 2, "16 kg × 10", progress),
+        RestRequest(durationMs, "Superior B", "Rosca martelo", 2, 2, "10 × 16 kg", progress),
         now,
     )
 

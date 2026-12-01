@@ -47,27 +47,12 @@ fun EditSetSheet(
     var reps by rememberSaveable(set.id) { mutableIntStateOf(set.reps) }
     Sheet(onDismiss) {
         SheetHeading("${exercise.name}, série ${set.position + 1}", set.loggedAt)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stepper(
-                value = PtBr.kg(weight),
-                onMinus = { weight = Steps.down(weight, exercise) },
-                onPlus = { weight = Steps.up(weight, exercise) },
-                modifier = Modifier.weight(1f),
-                minusLabel = "−${stepButton(exercise)}",
-                plusLabel = "+${stepButton(exercise)}",
-                caption = stepCaption(exercise),
-                minusDescription = "Menos ${stepDescription(exercise)}",
-                plusDescription = "Mais ${stepDescription(exercise)}",
-            )
-            Stepper(
-                value = "$reps",
-                onMinus = { reps = max(0, reps - 1) },
-                onPlus = { reps += 1 },
-                modifier = Modifier.weight(1f),
-                minusDescription = "Menos 1 rep",
-                plusDescription = "Mais 1 rep",
-            )
-        }
+        SetSteppers(
+            exercise,
+            SetDraft(weight, reps),
+            onStepWeight = { up -> weight = if (up) Steps.up(weight, exercise) else Steps.down(weight, exercise) },
+            onStepReps = { up -> reps = max(0, reps + if (up) 1 else -1) },
+        )
         PrimaryButton("Salvar", onClick = { onSave(weight, reps) })
         GhostButton("Apagar série", onClick = onDelete, icon = TreinoIcons.Trash, contentColor = Danger)
     }

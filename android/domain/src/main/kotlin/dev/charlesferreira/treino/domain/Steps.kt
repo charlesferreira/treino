@@ -1,5 +1,7 @@
 package dev.charlesferreira.treino.domain
 
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.round
 
@@ -35,10 +37,22 @@ object Steps {
         exercise.stepKg?.takeIf { it > 0 }?.let { LoadStep(it) }
             ?: defaultFor(exercise.equipment, exercise.plateKg)
 
-    fun up(weightKg: Double, exercise: Exercise): Double = clean(weightKg + of(exercise).kg)
+    /**
+     * O próximo múltiplo do passo acima. Uma carga fora da grade (25 com passo 2) encaixa nela
+     * (26), em vez de seguir ímpar para sempre (27, 29...).
+     */
+    fun up(weightKg: Double, exercise: Exercise): Double {
+        val step = of(exercise).kg
+        return clean((floor(weightKg / step + EPS) + 1) * step)
+    }
 
-    /** Nunca abaixo de zero. */
-    fun down(weightKg: Double, exercise: Exercise): Double = clean(max(0.0, weightKg - of(exercise).kg))
+    /** O múltiplo do passo abaixo (25 com passo 2 vai a 24); nunca abaixo de zero. */
+    fun down(weightKg: Double, exercise: Exercise): Double {
+        val step = of(exercise).kg
+        return clean(max(0.0, (ceil(weightKg / step - EPS) - 1) * step))
+    }
+
+    private const val EPS = 1e-6
 
     /** Tira o ruído de ponto flutuante (2,5 + 2,5 + 2,5...). */
     private fun clean(kg: Double): Double = round(kg * 1000) / 1000
@@ -61,11 +75,13 @@ object EquipmentGuess {
     )
     private val barbell = listOf("barra", "levantamento terra", "terra sumo")
 
-    fun isDumbbell(name: String): Boolean = "halter" in normalizeText(name)
+    fun isDumbbell(name: String): Boolean = normalizeText(name).let { "halter" in it && "barra" !in it }
 
     fun fromName(name: String, kind: ExerciseKind): Equipment {
         val n = normalizeText(name)
         return when {
+            // "Rosca direta (barra ou halteres)": anotada como barra, com o peso todo.
+            "halter" in n && "barra" in n -> Equipment.BARBELL
             "halter" in n -> Equipment.DUMBBELL
             kind == ExerciseKind.TIME -> Equipment.OTHER
             machine.any { it in n } -> Equipment.MACHINE

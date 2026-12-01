@@ -8,6 +8,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -218,6 +225,7 @@ private fun TreinoNavHost(start: Any, workoutRunning: Boolean) {
             }
         }
         // The bar leaves with the tab screen when a screen is pushed, and comes back with it.
+        SystemBarScrims()
         var lastTab by remember { mutableStateOf(Tab.TODAY) }
         if (tab != null) lastTab = tab
         AnimatedVisibility(
@@ -260,4 +268,27 @@ private fun NavHostController.selectTab(tab: Tab) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/**
+ * The status bar and the navigation buttons over a solid band of the background: with the app
+ * edge to edge, the content scrolled under them and mixed with the icons (S23, 30 nov). The tab
+ * bar, sheets and overlays still draw above.
+ */
+@Composable
+private fun BoxScope.SystemBarScrims() {
+    Box(
+        Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars)
+            .background(TreinoColors.Background),
+    )
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .windowInsetsBottomHeight(WindowInsets.navigationBars)
+            .background(TreinoColors.Background),
+    )
 }

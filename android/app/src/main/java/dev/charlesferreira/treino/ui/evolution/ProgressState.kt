@@ -124,13 +124,13 @@ fun buildProgress(exercise: Exercise, days: List<ExerciseDay>): ProgressUi {
         sessions.map { s -> s to s.sets.filter { it.weightKg == kg } }
             .filter { it.second.isNotEmpty() }
             .maxWithOrNull(compareBy<Pair<ExerciseSession, List<SetEntry>>> { p -> p.second.sumOf { it.reps } }.thenBy { it.first.date })
-            ?.let { (s, sets) -> DatedSets("${PtBr.number(kg)} × ${sets.joinToString(", ") { "${it.reps}" }}", s.date) }
+            ?.let { (s, sets) -> DatedSets("${sets.joinToString(", ") { "${it.reps}" }} × ${PtBr.number(kg)}", s.date) }
     }
 
     return ProgressUi(
         exercise = exercise,
         equipmentTag = equipmentTag(exercise),
-        maxLabel = if (exercise.countsTwoDumbbells) "Carga máxima por halter" else "Carga máxima",
+        maxLabel = "Carga máxima",
         maxKg = history.maxKg,
         change = change,
         changeUp = changeUp,

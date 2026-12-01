@@ -85,13 +85,16 @@ import androidx.compose.foundation.Canvas
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.charlesferreira.treino.domain.Equipment
+import dev.charlesferreira.treino.domain.Exercise
 import dev.charlesferreira.treino.domain.PtBr
 import dev.charlesferreira.treino.domain.SetEntry
 import dev.charlesferreira.treino.ui.components.Card
@@ -455,8 +458,8 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
                 val style = TreinoType.Label.copy(fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.06.em)
                 TText("SÉRIE", style = style, maxLines = 1, modifier = Modifier.width(36.dp))
                 TText(item.lastDate?.let { PtBr.shortDate(it).uppercase() }.orEmpty(), style = style, maxLines = 1, modifier = Modifier.weight(1f))
-                TText(if (exercise.bodyweight) "" else unitLabel(exercise).uppercase(), style = style, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.width(72.dp))
                 TText("REPS", style = style, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.width(60.dp))
+                TText(if (exercise.bodyweight) "" else unitLabel(exercise).uppercase(), style = style, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.width(72.dp))
                 Box(Modifier.width(36.dp))
             }
             val lastByPosition = item.lastSets.associateBy { it.position }
@@ -467,8 +470,8 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
                     logged != null -> TableRow(Modifier.clickable(role = Role.Button) { actions.onEditSet(logged) }) {
                         SetNumber(position, accent = false)
                         LastText(last)
-                        if (exercise.bodyweight) Box(Modifier.width(72.dp)) else Cell(PtBr.number(logged.weightKg), Modifier.width(72.dp))
                         Cell("${logged.reps}", Modifier.width(60.dp))
+                        if (exercise.bodyweight) Box(Modifier.width(72.dp)) else Cell(PtBr.number(logged.weightKg), Modifier.width(72.dp))
                         Box(Modifier.size(36.dp, 28.dp), contentAlignment = Alignment.CenterStart) {
                             // The set just logged pops its check in; older ones just show.
                             val fresh = remember(logged.id) { (logged.loggedAt ?: 0L) > System.currentTimeMillis() - 2_000 }
@@ -485,14 +488,6 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
                     ) {
                         SetNumber(position, accent = true)
                         LastText(last)
-                        if (exercise.bodyweight) Box(Modifier.width(72.dp)) else NumberCell(
-                            value = PtBr.number(draft.weightKg),
-                            width = 72.dp,
-                            highlighted = focused != CellFocus.REPS,
-                            decimal = true,
-                            onFocus = { if (it) focused = CellFocus.WEIGHT else if (focused == CellFocus.WEIGHT) focused = CellFocus.NONE },
-                            onValue = { text -> parseDecimal(text)?.let { actions.onTypeWeight(item, it) } },
-                        )
                         NumberCell(
                             value = "${draft.reps}",
                             width = 60.dp,
@@ -500,6 +495,14 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
                             decimal = false,
                             onFocus = { if (it) focused = CellFocus.REPS else if (focused == CellFocus.REPS) focused = CellFocus.NONE },
                             onValue = { text -> text.trim().toIntOrNull()?.takeIf { it >= 0 }?.let { actions.onTypeReps(item, it) } },
+                        )
+                        if (exercise.bodyweight) Box(Modifier.width(72.dp)) else NumberCell(
+                            value = PtBr.number(draft.weightKg),
+                            width = 72.dp,
+                            highlighted = focused != CellFocus.REPS,
+                            decimal = true,
+                            onFocus = { if (it) focused = CellFocus.WEIGHT else if (focused == CellFocus.WEIGHT) focused = CellFocus.NONE },
+                            onValue = { text -> parseDecimal(text)?.let { actions.onTypeWeight(item, it) } },
                         )
                         Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) {
                             Box(Modifier.size(28.dp).border(2.dp, TreinoColors.Accent, CircleShape))
@@ -510,8 +513,8 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
                         TableRow(Modifier.alpha(0.55f)) {
                             SetNumber(position, accent = false)
                             LastText(last)
-                            if (exercise.bodyweight) Box(Modifier.width(72.dp)) else Cell(prefill?.let { PtBr.number(it.weightKg) }.orEmpty(), Modifier.width(72.dp))
                             Cell(prefill?.let { "${it.reps}" }.orEmpty(), Modifier.width(60.dp))
+                            if (exercise.bodyweight) Box(Modifier.width(72.dp)) else Cell(prefill?.let { PtBr.number(it.weightKg) }.orEmpty(), Modifier.width(72.dp))
                             Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) {
                                 Box(Modifier.size(28.dp).border(2.dp, TreinoColors.SurfaceHigh, CircleShape))
                             }
@@ -521,7 +524,7 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
             }
         }
         if (item.complete) return@ExerciseBody
-        NextSetSteppers(item, draft, onStepWeight = { actions.onStepWeight(item, it) }, onStepReps = { actions.onStepReps(item, it) })
+        SetSteppers(item.exercise, draft, onStepWeight = { actions.onStepWeight(item, it) }, onStepReps = { actions.onStepReps(item, it) })
         val view = LocalView.current
         PrimaryButton(
             "Registrar série ${next + 1}",
@@ -536,11 +539,21 @@ private fun CurrentExerciseCard(item: ItemUi, draft: SetDraft, sessionId: String
 
 private enum class CellFocus { NONE, WEIGHT, REPS }
 
-/** Load and reps of the next set: the card's steppers, also in the rest sheet. */
+/**
+ * Reps and load of a set, in that order: the card's steppers for the next set, and the rest
+ * sheet's for the set just logged.
+ */
 @Composable
-fun NextSetSteppers(item: ItemUi, draft: SetDraft, onStepWeight: (up: Boolean) -> Unit, onStepReps: (up: Boolean) -> Unit) {
-    val exercise = item.exercise
+fun SetSteppers(exercise: Exercise, draft: SetDraft, onStepWeight: (up: Boolean) -> Unit, onStepReps: (up: Boolean) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Stepper(
+            value = "${draft.reps}",
+            onMinus = { onStepReps(false) },
+            onPlus = { onStepReps(true) },
+            modifier = Modifier.weight(1f),
+            minusDescription = "Menos 1 rep",
+            plusDescription = "Mais 1 rep",
+        )
         if (!exercise.bodyweight) Stepper(
             value = PtBr.kg(draft.weightKg),
             onMinus = { onStepWeight(false) },
@@ -551,14 +564,6 @@ fun NextSetSteppers(item: ItemUi, draft: SetDraft, onStepWeight: (up: Boolean) -
             caption = stepCaption(exercise),
             minusDescription = "Menos ${stepDescription(exercise)}",
             plusDescription = "Mais ${stepDescription(exercise)}",
-        )
-        Stepper(
-            value = "${draft.reps}",
-            onMinus = { onStepReps(false) },
-            onPlus = { onStepReps(true) },
-            modifier = Modifier.weight(1f),
-            minusDescription = "Menos 1 rep",
-            plusDescription = "Mais 1 rep",
         )
     }
 }
@@ -608,18 +613,33 @@ private fun NumberCell(
     onFocus: (Boolean) -> Unit,
     onValue: (String) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value) }
+    var text by remember(value) { mutableStateOf(TextFieldValue(value)) }
+    // Tapping selects the whole number, so typing replaces it ("25" becomes "20" in two keys).
+    // The tap's own cursor arrives after the focus, so the first selection change is ignored.
+    var selectAll by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
     BasicTextField(
         value = text,
         onValueChange = {
+            if (selectAll && it.text == text.text) {
+                selectAll = false
+                return@BasicTextField
+            }
+            selectAll = false
+            val changed = it.text != text.text
             text = it
-            onValue(it)
+            if (changed) onValue(it.text)
         },
         modifier = Modifier
             .width(width)
             .height(40.dp)
-            .onFocusChanged { onFocus(it.isFocused) },
+            .onFocusChanged {
+                if (it.isFocused) {
+                    text = text.copy(selection = TextRange(0, text.text.length))
+                    selectAll = true
+                }
+                onFocus(it.isFocused)
+            },
         textStyle = TreinoType.mono(17.sp).copy(textAlign = TextAlign.Center),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),

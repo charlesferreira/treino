@@ -70,11 +70,11 @@ class RestPlanTest {
                 exerciseName = "Puxada",
                 setNumber = 2,
                 setCount = 2,
-                target = "64 kg × 8",
+                target = "8 × 64 kg",
                 progress = WorkoutProgress(listOf(2, 2), 1),
-                nextShort = "64 × 8",
+                nextShort = "8 × 64 kg",
                 loggedLabel = "Série 1",
-                loggedValue = "59 × 11",
+                loggedValue = "11 × 59",
             ),
             request,
         )
@@ -87,7 +87,7 @@ class RestPlanTest {
         assertEquals(90_000, request.durationMs) // the rest of the item just done
         assertEquals("Rosca martelo", request.exerciseName)
         assertEquals(1, request.setNumber)
-        assertEquals("16 kg × 11", request.target)
+        assertEquals("11 × 16 kg", request.target)
         assertEquals("Puxada, série 2", request.loggedLabel)
         assertEquals(WorkoutProgress(listOf(2, 2), 2), request.progress)
     }
@@ -133,7 +133,7 @@ class RestPlanTest {
         val request = assertNotNull(restAfterLog(ui(listOf(first, written)), next.item.item.id, written))
         assertEquals("Rosca martelo", request.exerciseName)
         assertEquals(1, request.setNumber)
-        assertEquals("16 × 11", request.nextShort)
+        assertEquals("11 × 16 kg", request.nextShort)
         assertEquals(2, request.progress.setsDone)
     }
 
@@ -143,7 +143,7 @@ class RestPlanTest {
         assertEquals("Superior B", info.workoutName)
         assertEquals(1_000, info.startedAtMs)
         assertEquals(WorkoutProgress(listOf(2, 2), 1), info.progress)
-        assertEquals("A seguir: Puxada, série 2 de 2, 64 × 8", info.next)
+        assertEquals("A seguir: Puxada, série 2 de 2, 8 × 64 kg", info.next)
         assertTrue(info.canLog)
     }
 
@@ -176,7 +176,7 @@ class RestPlanTest {
     @Test
     fun restViewFollowsTheStore() {
         val running = RestState.start(
-            RestRequest(90_000, "Superior B", "Puxada", 2, 2, "64 kg × 8", WorkoutProgress(listOf(2, 2), 1)),
+            RestRequest(90_000, "Superior B", "Puxada", 2, 2, "8 × 64 kg", WorkoutProgress(listOf(2, 2), 1)),
             nowMs = 0,
         )
         assertEquals(RestView.NONE, restView(null, expanded = true, nowMs = 0))

@@ -382,6 +382,16 @@ class TreinoRepository(
         true
     }
 
+    /**
+     * Once (30 nov 2026): an exercise named "barra ou halteres" is logged with the whole load, as a
+     * barbell, never per dumbbell. Those still marked as dumbbells become barbells, without the 2×.
+     */
+    suspend fun fixBarOrDumbbell() = settings.once("bar-or-dumbbell") {
+        exercises.getAll().map { it.toDomain() }
+            .filter { it.equipment == Equipment.DUMBBELL && EquipmentGuess.fromName(it.name, it.kind) == Equipment.BARBELL }
+            .forEach { exercises.upsert(it.copy(equipment = Equipment.BARBELL, countsTwoDumbbells = false).toEntity()) }
+    }
+
     /** First use: writes the built-in catalog. Exercises already there (same UUID) are left alone. */
     suspend fun seedCatalog() = exercises.insertMissing(Catalog.exercises.map { it.toEntity() })
 

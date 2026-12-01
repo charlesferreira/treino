@@ -82,7 +82,7 @@ class ProfileStateTest {
         val ex = review.single()
         assertEquals("2 sessões com carga perto do dobro das vizinhas", ex.subtitle)
         assertEquals(listOf("10 set", "24 set", "01 out", "08 out"), ex.rows.map { it.date })
-        assertEquals("36 × 10, 36 × 9, 36 × 8", ex.rows[1].sets)
+        assertEquals("10 × 36, 9 × 36, 8 × 36", ex.rows[1].sets)
         assertEquals(listOf("16 kg", "36 kg", "36 kg", "18 kg"), ex.rows.map { it.load })
         assertEquals(listOf(false, true, true, false), ex.rows.map { it.flag != null })
         val flag = ex.rows[1].flag!!

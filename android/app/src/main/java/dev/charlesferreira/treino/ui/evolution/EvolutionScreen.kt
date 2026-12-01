@@ -272,9 +272,6 @@ private fun ExerciseRow(row: ExerciseRowUi, onClick: () -> Unit) {
         SparklineView(row.spark, if (row.up) TreinoColors.Accent else TreinoColors.TextFaint)
         Column(Modifier.width(66.dp), horizontalAlignment = Alignment.End) {
             TText(PtBr.kg(row.currentKg), style = TreinoType.mono(17.sp).copy(lineHeight = 24.sp), maxLines = 1)
-            if (row.perDumbbell) {
-                TText("por halter", style = Label11.copy(fontWeight = FontWeight.W400), color = TreinoColors.TextFaint, maxLines = 1)
-            }
         }
     }
 }

@@ -185,7 +185,8 @@ class BackupTest {
         assertEquals("Supino reto (barra ou halteres)", supino.name)
         assertEquals("meus", supino.group)
         assertEquals("2 séries de aproximação leves antes da 1ª série válida.", supino.notes)
-        assertTrue(supino.countsTwoDumbbells)
+        // "barra ou halteres" é anotado como barra, com o peso todo.
+        assertFalse(supino.countsTwoDumbbells)
 
         val wednesday = d.sessions.single { it.date == "2026-08-05" }
         assertEquals(Ids.workout("wednesday"), wednesday.workoutId)

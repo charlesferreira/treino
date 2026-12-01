@@ -159,7 +159,7 @@ fun buildReview(
             ReviewRow(
                 sessionId = load.sessionId,
                 date = dateLabel(load.date, today, padDay = true),
-                sets = sessionSets.joinToString(", ") { "${PtBr.number(it.weightKg)} × ${it.reps}" },
+                sets = sessionSets.joinToString(", ") { "${it.reps} × ${PtBr.number(it.weightKg)}" },
                 load = PtBr.kg(load.maxKg),
                 flag = flagged?.let {
                     ReviewFlag(

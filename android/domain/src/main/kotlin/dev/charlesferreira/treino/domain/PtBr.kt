@@ -63,5 +63,6 @@ object PtBr {
         "${loadDelta(increase.deltaKg, exercise)} em ${shortDate(increase.date)}"
 
     /** Unidade explícita no histórico. */
-    fun loadUnit(exercise: Exercise): String = if (exercise.countsTwoDumbbells) "kg por halter" else "kg"
+    @Suppress("UNUSED_PARAMETER")
+    fun loadUnit(exercise: Exercise): String = "kg"
 }

@@ -20,7 +20,7 @@ class ExerciseHistoryTest {
         assertEquals(listOf("20 nov", "17 nov", "10 nov"), rows.map { it.date })
         assertEquals(listOf(false, true, false), rows.map { it.up })
         assertEquals("16 kg", rows[1].top)
-        assertEquals("16 × 10   14 × 10", rows[1].detail)
+        assertEquals("10 × 16   10 × 14", rows[1].detail)
     }
 
     @Test

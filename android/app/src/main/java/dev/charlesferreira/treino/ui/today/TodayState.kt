@@ -184,6 +184,10 @@ fun switchSubtitle(isNext: Boolean, lastDone: String?, items: List<WorkoutItem>,
 
 /* ------------------------------------------------------------------ Drafts */
 
+/** The set logged last today, with its exercise: what "Desfazer" removes. */
+fun TodayUi.lastLogged(): Pair<ItemUi, SetEntry>? =
+    items.flatMap { item -> item.sets.map { item to it } }.maxByOrNull { (_, set) -> set.loggedAt ?: Long.MIN_VALUE }
+
 /** Which row the steppers edit: the next set (or time) of an item. */
 data class DraftKey(val itemId: String, val position: Int)
 
@@ -235,12 +239,9 @@ const val MINUTES_STEP = 5.0
 
 /* ----------------------------------------------------------------- Labels */
 
-/** The load unit over the table: "kg/halter" when the load is per dumbbell. */
-fun unitLabel(exercise: Exercise): String = when {
-    !exercise.countsTwoDumbbells -> "kg"
-    exercise.equipment == Equipment.DUMBBELL -> "kg/halter"
-    else -> "kg/lado"
-}
+/** The load unit over the table: always "kg", the number as it was typed. */
+@Suppress("UNUSED_PARAMETER")
+fun unitLabel(exercise: Exercise): String = "kg"
 
 /** Only reps: the body is the load. */
 val Exercise.bodyweight: Boolean get() = equipment == Equipment.BODYWEIGHT
@@ -277,9 +278,9 @@ fun stepDescription(exercise: Exercise): String {
     return if (step.plates != null) stepLabel(exercise) else PtBr.kg(step.kg)
 }
 
-/** "14 × 12". */
+/** "12 × 14": reps first, as said at the gym ("12 com 14 kg"). */
 fun setText(set: SetEntry): String =
-    if (set.weightKg == 0.0) "${set.reps} reps" else "${PtBr.number(set.weightKg)} × ${set.reps}"
+    if (set.weightKg == 0.0) "${set.reps} reps" else "${set.reps} × ${PtBr.number(set.weightKg)}"
 
 /** "35 min 5,2 km esteira". */
 fun timeText(time: TimeEntry): String = listOfNotNull(

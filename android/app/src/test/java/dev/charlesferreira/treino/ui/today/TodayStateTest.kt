@@ -139,7 +139,7 @@ class TodayStateTest {
 
     @Test
     fun labels() {
-        assertEquals("kg/halter", unitLabel(curl))
+        assertEquals("kg", unitLabel(curl))
         assertEquals("kg", unitLabel(pull))
         assertEquals("2", stepLabel(curl))
         assertEquals("1 placa", stepLabel(pull))
@@ -152,7 +152,7 @@ class TodayStateTest {
         assertEquals("34:12", clockLabel(34 * 60_000L + 12_000))
         assertEquals("1:02:09", clockLabel(3_729_000))
         assertEquals("00:00", clockLabel(-5))
-        assertEquals("14 × 12", setText(pastSets[2]))
+        assertEquals("12 × 14", setText(pastSets[2]))
         assertEquals(14.5, parseDecimal("14,5"))
         assertNull(parseDecimal("abc"))
     }

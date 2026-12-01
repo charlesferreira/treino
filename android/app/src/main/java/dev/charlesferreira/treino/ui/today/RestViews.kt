@@ -121,7 +121,9 @@ fun RestLayer(
     view: RestView,
     rest: RestState?,
     actions: RestActions,
-    /** The next set's steppers, shown in the expanded sheet so the load changes during the rest. */
+    /** The set just logged as it is now (it can be fixed during the rest); null keeps the rest's own. */
+    loggedValue: String? = null,
+    /** The steppers of the set just logged, shown in the expanded sheet to fix it during the rest. */
     next: (@Composable () -> Unit)? = null,
 ) {
     // The last rest stays drawn while its view leaves (Pular slides the sheet down).
@@ -154,7 +156,7 @@ fun RestLayer(
                 exit = fadeOut(tween(160)),
             ) { RestDonePill(shown, actions) }
             AnimatedVisibility(visibleState = sheet, enter = EnterTransition.None, exit = ExitTransition.None) {
-                RestSheet(shown, actions, next)
+                RestSheet(shown, actions, loggedValue, next)
             }
         }
     }
@@ -193,7 +195,7 @@ private fun DrawScope.ring(radius: Float, stroke: Float, track: Color, fraction:
 /* -------------------------------------------------------------- b-rest */
 
 @Composable
-private fun AnimatedVisibilityScope.RestSheet(rest: RestState, actions: RestActions, next: (@Composable () -> Unit)?) {
+private fun AnimatedVisibilityScope.RestSheet(rest: RestState, actions: RestActions, loggedValue: String?, next: (@Composable () -> Unit)?) {
     BackHandler(enabled = transition.targetState == EnterExitState.Visible, onBack = actions::onMinimize)
     val now = frameNow(running = true)
     val remaining by remember(rest) { derivedStateOf { RestMath.format(rest.remainingMs(now.value)) } }
@@ -275,7 +277,7 @@ private fun AnimatedVisibilityScope.RestSheet(rest: RestState, actions: RestActi
                 AdjustButton("Pular", filled = false, onClick = actions::onSkip)
             }
             Spacer(Modifier.weight(1f))
-            NextPanel(rest, actions::onUndo, next)
+            NextPanel(rest, loggedValue ?: rest.loggedValue, actions::onUndo, next)
         }
     }
 }
@@ -299,7 +301,7 @@ private fun RowScope.AdjustButton(text: String, filled: Boolean, onClick: () -> 
 
 /** The set just logged and the next one, on the background color, radius 20. */
 @Composable
-private fun NextPanel(rest: RestState, onUndo: () -> Unit, next: (@Composable () -> Unit)?) {
+private fun NextPanel(rest: RestState, loggedValue: String, onUndo: () -> Unit, next: (@Composable () -> Unit)?) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -313,7 +315,7 @@ private fun NextPanel(rest: RestState, onUndo: () -> Unit, next: (@Composable ()
                     Icon(TreinoIcons.Check, tint = TreinoColors.Ink, size = 12.dp, strokeWidth = 3f)
                 }
                 TText(rest.loggedLabel, Modifier.weight(1f), style = TreinoType.Body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = TreinoColors.TextDim, maxLines = 1)
-                TText(rest.loggedValue, style = TreinoType.mono(14.sp), maxLines = 1)
+                TText(loggedValue, style = TreinoType.mono(14.sp), maxLines = 1)
                 Box(
                     Modifier
                         .height(32.dp)
@@ -325,7 +327,7 @@ private fun NextPanel(rest: RestState, onUndo: () -> Unit, next: (@Composable ()
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(TreinoColors.Border))
         }
-        // The next set's load and reps when they can be tuned here; otherwise just what comes next.
+        // The set just logged, to fix during the rest; otherwise just what comes next.
         if (next != null) {
             next()
         } else {

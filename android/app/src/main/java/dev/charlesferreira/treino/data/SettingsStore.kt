@@ -45,6 +45,13 @@ class SettingsStore(
 
     suspend fun current(): Settings = settings.first()
 
+    /** Runs [block] once per install for [name] (a one-time fix of the data); later calls skip it. */
+    suspend fun once(name: String, block: suspend () -> Unit) {
+        if (name in (dataStore.data.first()[DATA_FIXES] ?: emptySet())) return
+        block()
+        dataStore.edit { it[DATA_FIXES] = (it[DATA_FIXES] ?: emptySet()) + name }
+    }
+
     suspend fun setSound(enabled: Boolean) {
         dataStore.edit { it[SOUND] = enabled }
         timer.setSound(enabled)
@@ -115,5 +122,6 @@ class SettingsStore(
         val PROFILE_NAME = stringPreferencesKey("profile_name")
         val LAST_EXPORT = stringPreferencesKey("last_export")
         val REVIEWED_LOADS = stringSetPreferencesKey("reviewed_loads")
+        val DATA_FIXES = stringSetPreferencesKey("data_fixes")
     }
 }

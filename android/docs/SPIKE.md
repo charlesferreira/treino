@@ -170,6 +170,24 @@ Primeiro treino com o modo treino. Itens 2 a 11 abaixo continuam sem teste forma
 | Cabeçalho translúcido | O texto passava nítido por trás. Agora é vidro fosco. |
 | Abdômen com elevação de pernas | Sem carga; o histórico importado trazia 50 × 0. Equipamento "Peso corporal" agora registra só reps. |
 
+## Treino de 30 nov (S23, release de 28 nov)
+
+Relato do Charles no dia seguinte. A versão de 1 dez corrige o que está marcado como mudança.
+
+| Visto | Resultado e o que mudou |
+|---|---|
+| Barra única do descanso | Esvazia certo na cortina e aparece na Now Bar e na tela bloqueada (item 1). |
+| Animação de começar treino | Velocidade boa; o laranja cheio com "Bom treino" sumia cedo. A pausa foi de 250 para 450 ms. |
+| Gavetas, círculo das linhas recolhidas, vidro fosco | Tudo certo, sem mudança. |
+| Exercício terminado | Consulta e edição funcionaram bem. |
+| Botões na tela bloqueada, "Registrar série" com o app fechado, música, fim do descanso com o app aberto | Funcionaram (itens 2, 5, 10 e 11), no uso, sem teste formal de cada passo. |
+| Unidades "kg/halter" | Confusas em "Rosca direta (barra ou halteres)": com barra o peso é o todo. Agora a unidade é sempre "kg", o número como foi digitado. Exercício com "barra" e "halter" no nome vira barra, sem contar 2 (correção única no banco, `fixBarOrDumbbell`). No supino ele anota só as anilhas, sem a barra. |
+| Passo do + e − | Com o histórico em 25 (barra pronta) e passo 2, ia 23, 21... e não chegava na barra de 20; precisou de muitos toques. Agora o passo encaixa na grade (25 → 24 → 22 → 20) e tocar no número seleciona tudo, para digitar por cima. |
+| Desfazer | Desfazer, corrigir 13 para 12, registrar e desfazer de novo voltava o 13. Agora o desfazer só desmarca a série e mantém os números dela. |
+| Steppers na folha do descanso | Ele esperava corrigir a série que acabou de fazer, mas eles mudavam a próxima. Agora ajustam a série feita (e o valor ao lado de "Desfazer" acompanha). |
+| Ordem dos números | "40 × 12" lia ao contrário do que se fala ("12 de 40"). Agora é reps × kg em todo lugar ("12 × 40"), e a notificação diz a unidade ("12 × 18 kg"). |
+| Botões do Android e barra de status | Transparentes, misturavam com o conteúdo rolando (S23 com os três botões). Agora têm fundo sólido da cor do app. |
+
 ## Para testar no S23
 
 Desde 26 nov o S23 tem o **release** assinado (`~/Downloads/treino-release-2026-11-26.apk`). A tela do

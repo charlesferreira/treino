@@ -93,7 +93,7 @@ fun buildSummary(input: SummaryInput): SummaryUi {
             name = exercise.name,
             fromKg = up.fromKg,
             toKg = up.toKg,
-            note = if (exercise.countsTwoDumbbells) "por halter" else PtBr.loadDelta(up.deltaKg, exercise),
+            note = PtBr.loadDelta(up.deltaKg, exercise),
         )
     }
     val previous = input.previous

@@ -86,5 +86,6 @@ fun StartFlood(launch: StartLaunch, onCovered: () -> Unit, onDone: () -> Unit) {
 
 private const val GROW_MS = 420
 private const val TEXT_MS = 300
-private const val HOLD_MS = 250L
+/** The full orange with the name stays a moment longer before fading (30 nov: it left too soon). */
+private const val HOLD_MS = 450L
 private const val FADE_MS = 340

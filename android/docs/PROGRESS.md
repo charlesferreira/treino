@@ -245,6 +245,20 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
   - Testes: `GymFeedbackTest`. Conferido no AVD: animação de início, arraste da folha de descanso,
     círculo parcial, vidro fosco, folha do exercício com equipamento, peso corporal e a barra da
     notificação esvaziando.
+- [x] Segundo treino com o modo treino (30 nov no S23; resultado em `SPIKE.md`, "Treino de 30 nov").
+  Corrigido:
+  - Reps antes da carga em todo lugar ("12 × 40"): tabela (REPS, depois KG), steppers, histórico,
+    evolução e notificação, que diz a unidade ("A seguir: ..., série 2 de 3, 12 × 18 kg").
+  - Unidade sempre "kg": saíram "kg/halter", "kg/lado" e "por halter". O volume ×2 continua por
+    baixo para halteres e unilateral. "Barra ou halteres" no nome conta como barra, sem ×2, no
+    palpite do equipamento e numa correção única dos exercícios já gravados (`SettingsStore.once`).
+  - Passo do + e − encaixa na grade do passo (25 com passo 2 vai a 24 ou 26), e tocar no número da
+    linha seleciona tudo.
+  - Desfazer mantém a carga e as reps da série desfeita na linha, em vez do prefill do histórico.
+  - Os steppers da folha do descanso corrigem a série que acabou de ser registrada.
+  - Pausa do laranja cheio no começar treino: 450 ms.
+  - Faixas sólidas atrás da barra de status e dos botões de navegação.
+  - Conferido no AVD: ordem reps × kg, ajuste da série feita no descanso e desfazer mantendo 11.
 
 ## Decisões tomadas sozinho
 
@@ -480,6 +494,6 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
 
 ## Próximo passo
 
-Fases 0 a 5 prontas e o release assinado está no S23 com os dados do PWA. Falta anotar no
-`SPIKE.md` os testes do aparelho ("Para testar no S23", itens 1 a 11) e corrigir o que falhar;
-depois a Fase 6 (a troca nos dois celulares).
+Fases 0 a 5 prontas e o release assinado está no S23 com os dados do PWA. Dos testes do aparelho
+("Para testar no S23" no `SPIKE.md`), os itens 1, 2, 5, 10 e 11 funcionaram no uso (30 nov); faltam
+3, 4, 6, 7, 8 e 9. Depois a Fase 6 (a troca nos dois celulares).

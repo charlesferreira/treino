@@ -87,7 +87,7 @@ class RulesTest {
         assertEquals("+1 placa", PtBr.loadDelta(5.0, machine))
         assertEquals("+2 placas", PtBr.loadDelta(10.0, machine))
         assertEquals("+7 kg", PtBr.loadDelta(7.0, machine))
-        assertEquals("kg por halter", PtBr.loadUnit(dumbbell))
+        assertEquals("kg", PtBr.loadUnit(dumbbell))
         assertEquals("kg", PtBr.loadUnit(machine))
     }
 
@@ -168,6 +168,10 @@ class RulesTest {
         assertEquals(LoadStep(1.0), Steps.of(machine.copy(stepKg = 1.0)))
         assertEquals(18.0, Steps.up(16.0, dumbbell))
         assertEquals(0.0, Steps.down(1.0, dumbbell))
+        // Fora da grade encaixa nela: da barra pronta de 25 até a de 20 são três toques.
+        assertEquals(24.0, Steps.down(25.0, dumbbell))
+        assertEquals(20.0, Steps.down(Steps.down(Steps.down(25.0, dumbbell), dumbbell), dumbbell))
+        assertEquals(26.0, Steps.up(25.0, dumbbell))
         val cable = Exercise("c", name = "Face pull", group = "ombros", equipment = Equipment.CABLE)
         assertEquals(7.5, Steps.up(Steps.up(Steps.up(0.0, cable), cable), cable))
     }
@@ -175,7 +179,7 @@ class RulesTest {
     @Test
     fun `equipamento deduzido do nome`() {
         assertEquals(Equipment.DUMBBELL, EquipmentGuess.fromName("Rosca alternada c/ HALTER", ExerciseKind.LOAD))
-        assertEquals(Equipment.DUMBBELL, EquipmentGuess.fromName("Supino reto (barra ou halteres)", ExerciseKind.LOAD))
+        assertEquals(Equipment.BARBELL, EquipmentGuess.fromName("Supino reto (barra ou halteres)", ExerciseKind.LOAD))
         assertEquals(Equipment.MACHINE, EquipmentGuess.fromName("Cadeira extensora", ExerciseKind.LOAD))
         assertEquals(Equipment.CABLE, EquipmentGuess.fromName("Tríceps na polia com corda", ExerciseKind.LOAD))
         assertEquals(Equipment.BODYWEIGHT, EquipmentGuess.fromName("Barra fixa (pegada pronada)", ExerciseKind.LOAD))
