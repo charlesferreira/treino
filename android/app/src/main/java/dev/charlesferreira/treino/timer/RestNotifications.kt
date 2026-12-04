@@ -189,7 +189,10 @@ class RestNotifications(private val context: Context) {
 
     private fun openIntent(): PendingIntent = PendingIntent.getActivity(
         context, REQUEST_OPEN,
-        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        // "Abrir" and a tap on the notification land on the exercise up next (OpenNext).
+        Intent(context, MainActivity::class.java)
+            .setAction(dev.charlesferreira.treino.ui.today.OpenNext.ACTION)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

@@ -21,8 +21,9 @@ fun WorkoutProgress.barSegments(): List<BarSegment> = segments.map { BarSegment(
 
 /**
  * The header's segmented bar. Each segment's width is proportional to its number of sets. Complete
- * segments are accent; the first incomplete one is the exercise in progress, filled with accent up
- * to done/total over #3A3D44 (the design's hard 50% gradient); the rest are #2A2D33.
+ * segments are accent; an incomplete one with sets done, in any order, is filled with accent up to
+ * its own done/total over #3A3D44 (the design's hard 50% gradient), and so is the first incomplete
+ * one (the exercise up next); the rest are #2A2D33.
  *
  * [height] and [gap] are parameters because the header shrinks on scroll (8 → 4 dp, gap 4 → 3).
  * The corner radius stays 4 dp, as in the design, capped at half the height.
@@ -51,7 +52,7 @@ fun SegmentedProgressBar(
             val segSize = Size(w, size.height)
             when {
                 seg.done >= seg.total -> drawRoundRect(TreinoColors.Accent, topLeft, segSize, corner)
-                i == current -> {
+                seg.done > 0 || i == current -> {
                     drawRoundRect(TreinoColors.SurfaceHigh, topLeft, segSize, corner)
                     val fill = w * seg.done / seg.total
                     if (fill > 0f) {

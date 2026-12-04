@@ -101,6 +101,17 @@ class TodayViewModel(
 
     fun restDoneSeen() = RestTimer.dismissFinished(app)
 
+    /**
+     * "Abrir" (the rest-done banner or a notification): the card goes to the exercise up next, the
+     * one the rest named ([nextUp]: the one being done while it has sets left, else the first not
+     * complete), dropping a card picked by hand and any sheet over it.
+     */
+    fun openNext() {
+        RestTimer.dismissFinished(app)
+        _sheet.value = null
+        selectedItemId.value = null
+    }
+
     private val selectedItemId = MutableStateFlow<String?>(null)
 
     /** Stepper and keyboard edits of the next set, by row; the row's default fills the rest. */

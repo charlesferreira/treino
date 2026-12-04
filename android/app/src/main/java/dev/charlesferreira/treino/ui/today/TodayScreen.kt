@@ -80,6 +80,13 @@ fun TodayScreen(
             delay(60_000)
         }
     }
+    val openNext by OpenNext.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(openNext) {
+        if (openNext) {
+            vm.openNext()
+            OpenNext.consumed()
+        }
+    }
     LaunchedEffect(openItem) {
         if (openItem != null) {
             vm.selectItem(openItem)
@@ -114,7 +121,7 @@ fun TodayScreen(
                 override fun onSkip() = vm.skipRest()
                 override fun onMinimize() = vm.expandRest(false)
                 override fun onExpand() = vm.expandRest(true)
-                override fun onDoneSeen() = vm.restDoneSeen()
+                override fun onDoneSeen() = vm.openNext()
                 override fun onUndo() = vm.undoLastSet()
             }
         }
