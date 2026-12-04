@@ -120,8 +120,8 @@ class WorkoutsRepositoryTest {
         val stored = assertNotNull(repo.exercise(ex.id))
         assertEquals(Equipment.MACHINE, stored.equipment)
         assertFalse(stored.countsTwoDumbbells)
-        assertEquals(7.5, Steps.of(stored).kg)
-        assertEquals(1, Steps.of(stored).plates)
+        assertEquals(7.5, stored.plateKg)
+        assertEquals(1.0, Steps.of(stored).kg)
 
         // Back to dumbbells with a 2,5 kg step, and the item's draft saved with it.
         val dumbbell = EquipmentDraft.of(stored).select(Equipment.DUMBBELL).chooseStep(2.5).applyTo(stored)
@@ -130,8 +130,8 @@ class WorkoutsRepositoryTest {
         repo.updateItem(assertNotNull(draft.applyTo(item)))
         val back = assertNotNull(repo.exercise(ex.id))
         assertTrue(back.countsTwoDumbbells)
-        assertEquals(2.5, Steps.of(back).kg)
-        assertEquals(17.5, Steps.up(15.0, back))
+        assertEquals(2.5, back.stepKg)
+        assertEquals(16.0, Steps.up(15.0, back))
         val savedItem = repo.observeItems(w.id).first().single()
         assertEquals(Triple(3, 6, 8), Triple(savedItem.sets, savedItem.repsMin, savedItem.repsMax))
         assertEquals(0, savedItem.position)

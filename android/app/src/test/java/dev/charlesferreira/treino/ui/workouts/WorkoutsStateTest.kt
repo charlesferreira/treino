@@ -126,14 +126,13 @@ class WorkoutsStateTest {
         assertEquals(Equipment.MACHINE, machine.equipment)
         assertFalse(machine.countsTwoDumbbells)
         assertEquals(6.0, machine.plateKg)
-        assertEquals(6.0, Steps.of(machine).kg)
-        assertEquals(1, Steps.of(machine).plates)
+        assertEquals(1.0, Steps.of(machine).kg)
 
         // Back to dumbbells: counts 2 again, default step.
         val dumbbell = d.select(Equipment.DUMBBELL).applyTo(machine)
         assertTrue(dumbbell.countsTwoDumbbells)
         assertNull(dumbbell.stepKg)
-        assertEquals(2.0, Steps.of(dumbbell).kg)
+        assertEquals(1.0, Steps.of(dumbbell).kg)
 
         // An imported odd step shows up as an option.
         assertTrue(EquipmentDraft.of(press.copy(stepKg = 7.5)).stepOptions().any { it.label == "7,5 kg" && it.selected })

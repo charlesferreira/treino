@@ -9,9 +9,10 @@ import kotlin.math.round
 data class LoadStep(val kg: Double, val plates: Int? = null)
 
 /**
- * Passo por equipamento. O `stepKg` do exercício sempre ganha.
+ * Passo do + e − da carga: 1 kg em todos ([of]). [defaultFor] é o padrão antigo por equipamento,
+ * que só o seletor guardado no exercício ainda lê.
  *
- * Padrões:
+ * Padrões antigos:
  * - halteres 2 kg, barra 2 kg (do plano);
  * - máquina 1 placa, com placa de 5 kg quando o exercício não diz outra (do plano);
  * - cabo 2,5 kg: as torres de polia costumam ir de 2,5 em 2,5, e é uma das opções do design;
@@ -33,9 +34,15 @@ object Steps {
         Equipment.OTHER -> LoadStep(1.0)
     }
 
-    fun of(exercise: Exercise): LoadStep =
-        exercise.stepKg?.takeIf { it > 0 }?.let { LoadStep(it) }
-            ?: defaultFor(exercise.equipment, exercise.plateKg)
+    /** O passo de toda carga. */
+    val ONE_KG = LoadStep(1.0)
+
+    /**
+     * 1 kg em todo exercício (treino de 2 dez): halteres vão de 1 em 1 kg, e com o par anotado
+     * o passo de 2 pulava cargas. O `stepKg` e a placa do exercício ficam guardados, sem uso.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun of(exercise: Exercise): LoadStep = ONE_KG
 
     /**
      * O próximo múltiplo do passo acima. Uma carga fora da grade (25 com passo 2) encaixa nela

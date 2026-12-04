@@ -141,7 +141,9 @@ fun EquipmentSheet(
                                 Toggle(draft.countsTwoDumbbells, { draft = draft.copy(countsTwoDumbbells = it) })
                             }
                         }
-                        if (draft.equipment == Equipment.MACHINE) Field {
+                        // The load always steps 1 kg (Steps.of): the plate and the step choice
+                        // no longer change anything, so they are not shown.
+                        if (false && draft.equipment == Equipment.MACHINE) Field {
                                 TText("Peso da placa", style = TreinoType.Body.copy(fontWeight = FontWeight.W600), modifier = Modifier.weight(1f))
                                 Stepper(
                                     PtBr.kg(draft.plateKg),
@@ -155,7 +157,7 @@ fun EquipmentSheet(
                                     minusEnabled = draft.plateKg > PLATE_STEP,
                                 )
                             }
-                        if (draft.equipment != Equipment.BODYWEIGHT) Column(
+                        if (false && draft.equipment != Equipment.BODYWEIGHT) Column(
                             Modifier.fillMaxWidth().bottomBorder().padding(horizontal = 4.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {

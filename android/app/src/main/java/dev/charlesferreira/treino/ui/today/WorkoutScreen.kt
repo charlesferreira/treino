@@ -545,12 +545,16 @@ private enum class CellFocus { NONE, WEIGHT, REPS }
  */
 @Composable
 fun SetSteppers(exercise: Exercise, draft: SetDraft, onStepWeight: (up: Boolean) -> Unit, onStepReps: (up: Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // One pill per field, each full width with its number between its own buttons, and the unit
+    // on the buttons ("+1 rep", "+1 kg"): side by side, nobody could tell which pair moved what.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Stepper(
-            value = "${draft.reps}",
+            value = if (draft.reps == 1) "1 rep" else "${draft.reps} reps",
             onMinus = { onStepReps(false) },
             onPlus = { onStepReps(true) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
+            minusLabel = "−1 rep",
+            plusLabel = "+1 rep",
             minusDescription = "Menos 1 rep",
             plusDescription = "Mais 1 rep",
         )
@@ -558,10 +562,9 @@ fun SetSteppers(exercise: Exercise, draft: SetDraft, onStepWeight: (up: Boolean)
             value = PtBr.kg(draft.weightKg),
             onMinus = { onStepWeight(false) },
             onPlus = { onStepWeight(true) },
-            modifier = Modifier.weight(1f),
-            minusLabel = "−${stepButton(exercise)}",
-            plusLabel = "+${stepButton(exercise)}",
-            caption = stepCaption(exercise),
+            modifier = Modifier.fillMaxWidth(),
+            minusLabel = "−${stepButton(exercise)} kg",
+            plusLabel = "+${stepButton(exercise)} kg",
             minusDescription = "Menos ${stepDescription(exercise)}",
             plusDescription = "Mais ${stepDescription(exercise)}",
         )
@@ -613,9 +616,18 @@ private fun NumberCell(
     onFocus: (Boolean) -> Unit,
     onValue: (String) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(TextFieldValue(value)) }
+    var text by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    // The field keeps its own text and cursor while typing. A new [value] (a stepper, the next
+    // set) replaces the text only when it means another number: "1" typed over "20" comes back
+    // as value "1" and must not reset the cursor to 0, or "5" lands before it ("51").
+    LaunchedEffect(value) {
+        if (parseCell(text.text, decimal) != parseCell(value, decimal)) {
+            text = TextFieldValue(value, TextRange(value.length))
+        }
+    }
     // Tapping selects the whole number, so typing replaces it ("25" becomes "20" in two keys).
-    // The tap's own cursor arrives after the focus, so the first selection change is ignored.
+    // Only on focus: after that the cursor follows the typing. The tap's own cursor arrives
+    // after the focus, so the first selection change is ignored.
     var selectAll by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
     BasicTextField(
@@ -656,6 +668,9 @@ private fun NumberCell(
         },
     )
 }
+
+private fun parseCell(text: String, decimal: Boolean): Double? =
+    if (decimal) parseDecimal(text) else text.trim().toIntOrNull()?.toDouble()
 
 /** CSS `margin: 0 -[amount]`: the row reaches [amount] past both sides of its parent. */
 fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->

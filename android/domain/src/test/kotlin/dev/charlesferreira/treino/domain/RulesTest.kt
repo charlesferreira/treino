@@ -163,17 +163,18 @@ class RulesTest {
         assertEquals(LoadStep(2.5), Steps.defaultFor(Equipment.CABLE))
         assertEquals(LoadStep(2.0), Steps.defaultFor(Equipment.BODYWEIGHT))
         assertEquals(LoadStep(1.0), Steps.defaultFor(Equipment.OTHER))
-        assertEquals(LoadStep(7.5, plates = 1), Steps.of(machine.copy(plateKg = 7.5)))
-        assertEquals(LoadStep(2.5), Steps.of(dumbbell.copy(stepKg = 2.5)))
-        assertEquals(LoadStep(1.0), Steps.of(machine.copy(stepKg = 1.0)))
-        assertEquals(18.0, Steps.up(16.0, dumbbell))
+        // O passo é 1 kg em todos, ignorando placa e passo guardados.
+        assertEquals(LoadStep(1.0), Steps.of(machine.copy(plateKg = 7.5)))
+        assertEquals(LoadStep(1.0), Steps.of(dumbbell.copy(stepKg = 2.5)))
+        assertEquals(LoadStep(1.0), Steps.of(dumbbell))
+        assertEquals(17.0, Steps.up(16.0, dumbbell))
         assertEquals(0.0, Steps.down(1.0, dumbbell))
-        // Fora da grade encaixa nela: da barra pronta de 25 até a de 20 são três toques.
-        assertEquals(24.0, Steps.down(25.0, dumbbell))
-        assertEquals(20.0, Steps.down(Steps.down(Steps.down(25.0, dumbbell), dumbbell), dumbbell))
-        assertEquals(26.0, Steps.up(25.0, dumbbell))
+        assertEquals(0.0, Steps.down(0.0, dumbbell))
+        // Fora da grade encaixa nela: 24,5 vai a 24 ou 25.
+        assertEquals(24.0, Steps.down(24.5, dumbbell))
+        assertEquals(25.0, Steps.up(24.5, dumbbell))
         val cable = Exercise("c", name = "Face pull", group = "ombros", equipment = Equipment.CABLE)
-        assertEquals(7.5, Steps.up(Steps.up(Steps.up(0.0, cable), cable), cable))
+        assertEquals(3.0, Steps.up(Steps.up(Steps.up(0.0, cable), cable), cable))
     }
 
     @Test
