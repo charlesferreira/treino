@@ -160,7 +160,7 @@ private fun StartRow(item: ItemUi, divider: Boolean) {
         TText(item.exercise.name, style = TreinoType.Row, modifier = Modifier.weight(1f).padding(vertical = 6.dp))
         TText(item.target, style = TreinoType.mono(12.sp, color = TreinoColors.TextFaint), maxLines = 1)
         TText(
-            loggedSummary(item.lastSets, item.lastTimes).orEmpty(),
+            loggedSummary(item.lastSets, item.lastTimes, item.exercise.timeUnit).orEmpty(),
             style = TreinoType.mono(13.sp, color = TreinoColors.TextDim),
             modifier = Modifier.widthIn(min = 44.dp),
             textAlign = TextAlign.End,

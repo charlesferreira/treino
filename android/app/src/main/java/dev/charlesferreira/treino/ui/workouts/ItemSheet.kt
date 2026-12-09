@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.charlesferreira.treino.domain.ExerciseKind
+import dev.charlesferreira.treino.domain.TimeUnit
+import dev.charlesferreira.treino.domain.TimeUnits
 import dev.charlesferreira.treino.ui.components.PrimaryButton
 import dev.charlesferreira.treino.ui.components.Stepper
 import dev.charlesferreira.treino.ui.components.TText
@@ -43,7 +45,7 @@ import dev.charlesferreira.treino.ui.today.SheetTitle
 
 /**
  * `p-item`: the exercise's prescription in this workout. Kind (load or time, stored in the
- * exercise), sets, the reps or minutes range, rest in steps of 15 s, notes. The equipment tag
+ * exercise), for time the unit (min or s, also the exercise's), sets, the reps or time range, rest in steps of 15 s, notes. The equipment tag
  * opens the equipment sheet. "Remover do treino" removes at once: an item has no history.
  */
 @Composable
@@ -89,8 +91,14 @@ fun ItemSheet(
         }
         val invalid = draft.range is RangeInput.Invalid
         if (draft.kind == ExerciseKind.TIME) {
-            FieldRow("Minutos") {
-                RangeFields(draft.minutesMin, draft.minutesMax, invalid, decimals = true) { a, b ->
+            FieldRow("Unidade") {
+                Row(Modifier.width(170.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip("min", draft.timeUnit == TimeUnit.MINUTES, Modifier.weight(1f)) { onChange(draft.withTimeUnit(TimeUnit.MINUTES)) }
+                    Chip("s", draft.timeUnit == TimeUnit.SECONDS, Modifier.weight(1f)) { onChange(draft.withTimeUnit(TimeUnit.SECONDS)) }
+                }
+            }
+            FieldRow(TimeUnits.label(draft.timeUnit)) {
+                RangeFields(draft.minutesMin, draft.minutesMax, invalid, decimals = draft.timeUnit == TimeUnit.MINUTES) { a, b ->
                     onChange(draft.copy(minutesMin = a, minutesMax = b))
                 }
             }

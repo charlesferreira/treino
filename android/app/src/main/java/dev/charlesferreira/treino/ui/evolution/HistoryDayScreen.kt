@@ -159,7 +159,7 @@ fun HistoryDayScreen(date: String, onBack: () -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(if (editing) 8.dp else 4.dp),
                         ) {
                             ex.sets.forEach { s -> Entry(setText(s), editing) { editSet = s.id } }
-                            ex.times.forEach { t -> Entry(timeText(t), editing) { editTime = t.id } }
+                            ex.times.forEach { t -> Entry(timeText(t, ex.exercise.timeUnit), editing) { editTime = t.id } }
                         }
                     }
                 }

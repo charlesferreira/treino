@@ -19,7 +19,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +47,8 @@ import dev.charlesferreira.treino.ui.theme.TreinoType
 /**
  * `.stp`: pill stepper, 52 dp, #24272C, the two 52 dp buttons in bold 14 sp #D6D2CB and the value
  * in mono 15 sp. [minusLabel]/[plusLabel] are the visible texts ("−2", "+1"); the descriptions
- * are for TalkBack ("Menos 2 kg").
+ * are for TalkBack ("Menos 2 kg"). With [onValueTyped] the value is a field: a tap opens the
+ * number keyboard and each change goes out as typed; leaving the field shows [value] again.
  */
 @Composable
 fun Stepper(
@@ -51,6 +63,9 @@ fun Stepper(
     minusEnabled: Boolean = true,
     valueFontSize: androidx.compose.ui.unit.TextUnit = 15.sp,
     caption: String? = null,
+    onValueTyped: ((String) -> Unit)? = null,
+    decimals: Boolean = false,
+    valueDescription: String? = null,
 ) {
     val shape = RoundedCornerShape(26.dp)
     // Each half of the pill is its button (a sweaty thumb need not find the label); the value
@@ -64,7 +79,11 @@ fun Stepper(
             Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            TText(value, style = TreinoType.mono(valueFontSize), textAlign = TextAlign.Center, maxLines = 1)
+            if (onValueTyped != null) {
+                StepperField(value, valueFontSize, decimals, valueDescription, onValueTyped)
+            } else {
+                TText(value, style = TreinoType.mono(valueFontSize), textAlign = TextAlign.Center, maxLines = 1)
+            }
             // The step, when the buttons can't say it ("±1 placa").
             if (caption != null) {
                 TText(
@@ -77,6 +96,44 @@ fun Stepper(
             }
         }
     }
+}
+
+/**
+ * The stepper's value as a field. While it has focus it keeps what was typed ("0," on the way to
+ * "0,5"); without focus it follows [value], so the buttons still move it.
+ */
+@Composable
+private fun StepperField(
+    value: String,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    decimals: Boolean,
+    description: String?,
+    onTyped: (String) -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf(value) }
+    if (!focused && typed != value) typed = value
+    val focus = LocalFocusManager.current
+    BasicTextField(
+        value = typed,
+        onValueChange = { t ->
+            val clean = t.filter { it.isDigit() || (decimals && (it == ',' || it == '.')) }.take(5)
+            typed = clean
+            onTyped(clean)
+        },
+        modifier = Modifier
+            .width(96.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
+        textStyle = TreinoType.mono(fontSize).copy(textAlign = TextAlign.Center),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (decimals) KeyboardType.Decimal else KeyboardType.Number,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+        cursorBrush = SolidColor(TreinoColors.Accent),
+    )
 }
 
 @Composable

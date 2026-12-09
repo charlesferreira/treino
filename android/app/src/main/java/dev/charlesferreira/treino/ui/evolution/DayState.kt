@@ -79,6 +79,6 @@ fun buildDayDetail(
 /** "10 × 18": reps first. */
 fun setText(set: SetEntry): String = "${set.reps} × ${PtBr.number(set.weightKg)}"
 
-/** "35 min, 5,2 km, esteira". */
-fun timeText(time: TimeEntry): String =
-    listOfNotNull("${PtBr.number(time.minutes)} min", time.km?.let { "${PtBr.number(it)} km" }, time.place).joinToString(", ")
+/** "35 min, 5,2 km, esteira", "45 s". */
+fun timeText(time: TimeEntry, unit: dev.charlesferreira.treino.domain.TimeUnit): String =
+    listOfNotNull(dev.charlesferreira.treino.domain.TimeUnits.text(time.minutes, unit), time.km?.let { "${PtBr.number(it)} km" }, time.place).joinToString(", ")

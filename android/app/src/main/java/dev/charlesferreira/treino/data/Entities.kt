@@ -8,6 +8,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import dev.charlesferreira.treino.domain.Equipment
 import dev.charlesferreira.treino.domain.ExerciseKind
+import dev.charlesferreira.treino.domain.TimeUnit
 
 /*
  * Room tables, one per class of the domain model (`:domain` Model.kt). Ids are UUID strings.
@@ -30,6 +31,7 @@ data class ExerciseEntity(
     val name: String,
     @ColumnInfo(name = "group_name") val group: String,
     val kind: ExerciseKind,
+    @ColumnInfo(name = "time_unit", defaultValue = "min") val timeUnit: TimeUnit,
     val equipment: Equipment,
     @ColumnInfo(name = "counts_two_dumbbells") val countsTwoDumbbells: Boolean,
     @ColumnInfo(name = "step_kg") val stepKg: Double?,

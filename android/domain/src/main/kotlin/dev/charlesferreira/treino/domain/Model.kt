@@ -18,7 +18,7 @@ enum class ExerciseKind {
     /** Carga × reps. */
     @SerialName("load") LOAD,
 
-    /** Minutos (e distância opcional). */
+    /** Tempo (e distância opcional), em minutos ou segundos ([TimeUnit]). */
     @SerialName("time") TIME,
 }
 
@@ -40,6 +40,8 @@ data class Exercise(
     /** Grupo do catálogo do PWA (`peito`, `costas`...) ou `meus`. */
     val group: String,
     val kind: ExerciseKind = ExerciseKind.LOAD,
+    /** Só para tempo: minutos ou segundos na tela. O valor guardado é sempre em minutos. */
+    val timeUnit: TimeUnit = TimeUnit.MINUTES,
     val equipment: Equipment = Equipment.OTHER,
     /** A carga é anotada por halter e o volume conta ×2. */
     val countsTwoDumbbells: Boolean = false,

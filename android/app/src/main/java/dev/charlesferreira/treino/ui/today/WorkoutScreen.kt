@@ -239,7 +239,7 @@ private fun RowScope.CompactRow(item: ItemUi) {
         DoneMark()
         RowName(item)
         TText(
-            loggedSummary(item.sets, item.times).orEmpty(),
+            loggedSummary(item.sets, item.times, item.exercise.timeUnit).orEmpty(),
             style = TreinoType.mono(13.sp, color = TreinoColors.TextDim),
             maxLines = 1,
         )

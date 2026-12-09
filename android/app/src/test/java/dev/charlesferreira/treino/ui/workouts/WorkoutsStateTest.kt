@@ -4,6 +4,7 @@ import dev.charlesferreira.treino.domain.Equipment
 import dev.charlesferreira.treino.domain.Exercise
 import dev.charlesferreira.treino.domain.ExerciseKind
 import dev.charlesferreira.treino.domain.Steps
+import dev.charlesferreira.treino.domain.TimeUnit
 import dev.charlesferreira.treino.domain.Workout
 import dev.charlesferreira.treino.domain.WorkoutItem
 import kotlin.test.Test
@@ -165,5 +166,29 @@ class WorkoutsStateTest {
         val items = listOf(item("1", "x", "curl", 0), item("2", "y", "curl", 3), item("3", "y", "curl", 1), item("4", "gone", "curl", 0))
         assertEquals("3", firstItemOf("curl", ws, items)?.id)
         assertNull(firstItemOf("press", ws, items))
+    }
+
+    @Test
+    fun `time in seconds, the unit converts the range, stores minutes and labels everything`() {
+        val plank = Exercise("plank", name = "Prancha isométrica", group = "core", kind = ExerciseKind.TIME)
+        val item = item("p", "w", "plank", 0, sets = 3, reps = null, min = 0.5 to 1.0, rest = 60)
+        val draft = ItemDraft.of(item, plank)
+        assertEquals("0,5", draft.minutesMin)
+
+        val seconds = draft.withTimeUnit(TimeUnit.SECONDS)
+        assertEquals("30", seconds.minutesMin)
+        assertEquals("60", seconds.minutesMax)
+        assertEquals("Segundos" to "30–60", seconds.prescription()[1])
+
+        val saved = seconds.copy(minutesMin = "45", minutesMax = "90").applyTo(item)!!
+        assertEquals(0.75, saved.minutesMin)
+        assertEquals(1.5, saved.minutesMax)
+
+        // Seconds are whole numbers.
+        assertTrue(seconds.copy(minutesMin = "30,5").range is RangeInput.Invalid)
+
+        val inSeconds = plank.copy(timeUnit = TimeUnit.SECONDS)
+        assertEquals("3 × 45–90 s, 1:00", itemLine(saved, inSeconds))
+        assertEquals("45", ItemDraft.of(saved, inSeconds).minutesMin)
     }
 }

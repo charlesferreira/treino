@@ -133,7 +133,8 @@ class TodayStateTest {
         )
         assertEquals("30–40 min", runUi.target)
         assertEquals(TimeDraft(35.0, "5,2", "esteira"), runUi.defaultTimeDraft())
-        assertEquals("35 min 5,2 km esteira", timeText(runUi.lastTimes[0]))
+        assertEquals("35 min 5,2 km esteira", timeText(runUi.lastTimes[0], runUi.exercise.timeUnit))
+        assertEquals("45 s", timeText(runUi.lastTimes[0].copy(minutes = 0.75, km = null, place = null), dev.charlesferreira.treino.domain.TimeUnit.SECONDS))
         assertEquals(TimeDraft(30.0, "", null), runUi.copy(lastTimes = emptyList()).defaultTimeDraft())
     }
 

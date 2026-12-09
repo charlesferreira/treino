@@ -47,14 +47,19 @@ data class HistoryRow(val date: String, val top: String, val detail: String?, va
  * Every session of the exercise before [today] (or the last [limit]), newest first. [HistoryRow.up] marks a top
  * load above the session before it.
  */
-fun historyRows(days: List<ExerciseDay>, today: String, limit: Int = Int.MAX_VALUE): List<HistoryRow> {
+fun historyRows(
+    days: List<ExerciseDay>,
+    today: String,
+    limit: Int = Int.MAX_VALUE,
+    unit: dev.charlesferreira.treino.domain.TimeUnit = dev.charlesferreira.treino.domain.TimeUnit.MINUTES,
+): List<HistoryRow> {
     val past = days.filter { it.date < today && (it.sets.isNotEmpty() || it.times.isNotEmpty()) }.sortedBy { it.date }
     return past.mapIndexed { i, day ->
         val max = day.sets.maxOfOrNull { it.weightKg }
         val before = past.getOrNull(i - 1)?.sets?.maxOfOrNull { it.weightKg }
         HistoryRow(
             date = PtBr.shortDate(day.date),
-            top = loggedSummary(day.sets, day.times).orEmpty(),
+            top = loggedSummary(day.sets, day.times, unit).orEmpty(),
             detail = day.sets.sortedBy { it.position }.takeIf { it.isNotEmpty() }?.joinToString("   ") { setText(it) },
             up = max != null && before != null && max > before,
         )
@@ -102,7 +107,7 @@ fun ExerciseHistorySheet(exerciseId: String, today: String, onDismiss: () -> Uni
                 Icon(TreinoIcons.ChevronRight, tint = TreinoColors.TextFaint, modifier = Modifier.padding(start = 6.dp))
             }
         }
-        val rows = days?.let { historyRows(it, today) } ?: return@Sheet
+        val rows = days?.let { historyRows(it, today, unit = (current ?: exercise)?.timeUnit ?: dev.charlesferreira.treino.domain.TimeUnit.MINUTES) } ?: return@Sheet
         if (rows.isEmpty()) {
             TText("Primeira vez.", style = TreinoType.Body, color = TreinoColors.TextDim)
             return@Sheet

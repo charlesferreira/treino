@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.charlesferreira.treino.domain.PtBr
+import dev.charlesferreira.treino.domain.TimeUnits
 import dev.charlesferreira.treino.ui.components.Card
 import dev.charlesferreira.treino.ui.components.PrimaryButton
 import dev.charlesferreira.treino.ui.components.Stepper
@@ -32,11 +33,10 @@ import dev.charlesferreira.treino.ui.components.TText
 import dev.charlesferreira.treino.ui.components.TreinoIcons
 import dev.charlesferreira.treino.ui.theme.TreinoColors
 import dev.charlesferreira.treino.ui.theme.TreinoType
-import kotlin.math.max
 
 /**
  * `h-time`: a time exercise. The item's note, the last session ("35 min 5,2 km esteira"),
- * minutes in steps of 5, distance, the place and "Registrar". Today's entries show above the
+ * the time in the exercise's unit (±1 min or ±5 s, or typed in the middle), distance, the place and "Registrar". Today's entries show above the
  * fields, done-marked; tapping one edits it.
  */
 @Composable
@@ -59,7 +59,7 @@ fun TimeExerciseCard(item: ItemUi, draft: TimeDraft, actions: WorkoutActions) {
         if (item.lastDate != null && last != null) {
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 TText(PtBr.shortDate(item.lastDate), style = TreinoType.Label, maxLines = 1)
-                TText(timeText(last), style = TreinoType.mono(12.sp, color = TreinoColors.TextDim), maxLines = 1)
+                TText(timeText(last, item.exercise.timeUnit), style = TreinoType.mono(12.sp, color = TreinoColors.TextDim), maxLines = 1)
             }
         }
         item.times.forEach { time ->
@@ -69,22 +69,26 @@ fun TimeExerciseCard(item: ItemUi, draft: TimeDraft, actions: WorkoutActions) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 DoneMark()
-                TText(timeText(time), style = TreinoType.mono(14.sp), maxLines = 1)
+                TText(timeText(time, item.exercise.timeUnit), style = TreinoType.mono(14.sp), maxLines = 1)
             }
         }
         // Done: the entries can be read and edited, nothing more is logged.
         if (item.complete) return@ExerciseBody
-        Field("Minutos") {
+        val unit = item.exercise.timeUnit
+        Field(TimeUnits.label(unit)) {
             Stepper(
-                value = PtBr.number(draft.minutes),
-                onMinus = { actions.onEditTime(item) { it.copy(minutes = max(0.0, it.minutes - MINUTES_STEP)) } },
-                onPlus = { actions.onEditTime(item) { it.copy(minutes = it.minutes + MINUTES_STEP) } },
+                value = TimeUnits.number(draft.minutes, unit),
+                onMinus = { actions.onEditTime(item) { it.copy(minutes = TimeUnits.down(it.minutes, unit)) } },
+                onPlus = { actions.onEditTime(item) { it.copy(minutes = TimeUnits.up(it.minutes, unit)) } },
                 modifier = Modifier.fillMaxWidth(),
-                minusLabel = "−5",
-                plusLabel = "+5",
-                minusDescription = "Menos 5 minutos",
-                plusDescription = "Mais 5 minutos",
+                minusLabel = "−${timeStepLabel(unit)}",
+                plusLabel = "+${timeStepLabel(unit)}",
+                minusDescription = "Menos ${timeStepDescription(unit)}",
+                plusDescription = "Mais ${timeStepDescription(unit)}",
                 valueFontSize = 17.sp,
+                onValueTyped = { text -> typedMinutes(text, unit)?.let { m -> actions.onEditTime(item) { it.copy(minutes = m) } } },
+                decimals = unit == dev.charlesferreira.treino.domain.TimeUnit.MINUTES,
+                valueDescription = TimeUnits.label(unit),
             )
         }
         Field("Distância") {

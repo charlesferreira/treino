@@ -8,12 +8,12 @@ import dev.charlesferreira.treino.domain.Workout
 import dev.charlesferreira.treino.domain.WorkoutItem
 
 fun ExerciseEntity.toDomain() = Exercise(
-    id = id, legacyId = legacyId, name = name, group = group, kind = kind, equipment = equipment,
+    id = id, legacyId = legacyId, name = name, group = group, kind = kind, timeUnit = timeUnit, equipment = equipment,
     countsTwoDumbbells = countsTwoDumbbells, stepKg = stepKg, plateKg = plateKg, aliases = aliases, notes = notes,
 )
 
 fun Exercise.toEntity() = ExerciseEntity(
-    id = id, legacyId = legacyId, name = name, group = group, kind = kind, equipment = equipment,
+    id = id, legacyId = legacyId, name = name, group = group, kind = kind, timeUnit = timeUnit, equipment = equipment,
     countsTwoDumbbells = countsTwoDumbbells, stepKg = stepKg, plateKg = plateKg, aliases = aliases, notes = notes,
 )
 

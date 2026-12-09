@@ -11,6 +11,8 @@ import dev.charlesferreira.treino.domain.Session
 import dev.charlesferreira.treino.domain.SetEntry
 import dev.charlesferreira.treino.domain.Steps
 import dev.charlesferreira.treino.domain.TimeEntry
+import dev.charlesferreira.treino.domain.TimeUnit
+import dev.charlesferreira.treino.domain.TimeUnits
 import dev.charlesferreira.treino.domain.Workout
 import dev.charlesferreira.treino.domain.WorkoutItem
 import dev.charlesferreira.treino.domain.WorkoutProgress
@@ -235,7 +237,18 @@ fun ItemUi.defaultTimeDraft(): TimeDraft {
 
 const val DEFAULT_REPS = 10
 const val DEFAULT_MINUTES = 30.0
-const val MINUTES_STEP = 5.0
+
+/** The time stepper's buttons: "−1"/"+1" in minutes, "−5"/"+5" in seconds. */
+fun timeStepLabel(unit: TimeUnit): String = PtBr.number(TimeUnits.step(unit))
+
+/** TalkBack: "1 minuto", "5 segundos". */
+fun timeStepDescription(unit: TimeUnit): String = when (unit) {
+    TimeUnit.MINUTES -> "1 minuto"
+    TimeUnit.SECONDS -> "${PtBr.number(TimeUnits.step(unit))} segundos"
+}
+
+/** A typed time ("45", "0,5") in [unit] → minutes; null while it is not a number yet. */
+fun typedMinutes(text: String, unit: TimeUnit): Double? = parseDecimal(text)?.let { TimeUnits.toMinutes(it, unit) }
 
 /* ----------------------------------------------------------------- Labels */
 
@@ -282,9 +295,9 @@ fun stepDescription(exercise: Exercise): String {
 fun setText(set: SetEntry): String =
     if (set.weightKg == 0.0) "${set.reps} reps" else "${set.reps} × ${PtBr.number(set.weightKg)}"
 
-/** "35 min 5,2 km esteira". */
-fun timeText(time: TimeEntry): String = listOfNotNull(
-    "${PtBr.number(time.minutes)} min",
+/** "35 min 5,2 km esteira", "45 s". */
+fun timeText(time: TimeEntry, unit: TimeUnit): String = listOfNotNull(
+    TimeUnits.text(time.minutes, unit),
     time.km?.let { "${PtBr.number(it)} km" },
     time.place,
 ).joinToString(" ")
@@ -302,11 +315,11 @@ fun clockLabel(elapsedMs: Long): String {
     return if (h > 0) "$h:${m.toString().padStart(2, '0')}:$ss" else "${m.toString().padStart(2, '0')}:$ss"
 }
 
-/** "18 kg" or "35 min": the right side of a row in the start list (last session) or the done card (today). */
-fun loggedSummary(sets: List<SetEntry>, times: List<TimeEntry>): String? = when {
+/** "18 kg", "35 min" or "45 s": the right side of a row in the start list (last session) or the done card (today). */
+fun loggedSummary(sets: List<SetEntry>, times: List<TimeEntry>, unit: TimeUnit = TimeUnit.MINUTES): String? = when {
     sets.isNotEmpty() && sets.all { it.weightKg == 0.0 } -> "${sets.maxOf { it.reps }} reps"
     sets.isNotEmpty() -> PtBr.kg(sets.maxOf { it.weightKg })
-    times.isNotEmpty() -> "${PtBr.number(times.sumOf { it.minutes })} min"
+    times.isNotEmpty() -> TimeUnits.text(times.sumOf { it.minutes }, unit)
     else -> null
 }
 

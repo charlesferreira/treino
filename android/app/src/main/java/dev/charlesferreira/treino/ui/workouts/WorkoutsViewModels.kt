@@ -83,7 +83,9 @@ class WorkoutEditViewModel(private val repository: TreinoRepository, val workout
         viewModelScope.launch {
             repository.updateItem(updated)
             val ex = repository.exercise(item.exerciseId)
-            if (ex != null && ex.kind != draft.kind) repository.updateExercise(ex.copy(kind = draft.kind))
+            if (ex != null && (ex.kind != draft.kind || ex.timeUnit != draft.timeUnit)) {
+                repository.updateExercise(ex.copy(kind = draft.kind, timeUnit = draft.timeUnit))
+            }
         }
     }
 
@@ -95,7 +97,7 @@ class WorkoutEditViewModel(private val repository: TreinoRepository, val workout
     fun saveEquipment(exercise: Exercise, item: WorkoutItem?, draft: ItemDraft?) {
         viewModelScope.launch {
             val current = repository.exercise(exercise.id) ?: return@launch
-            repository.updateExercise(exercise.copy(kind = draft?.kind ?: current.kind))
+            repository.updateExercise(exercise.copy(kind = draft?.kind ?: current.kind, timeUnit = draft?.timeUnit ?: current.timeUnit))
             if (item != null && draft != null) draft.applyTo(item)?.let { repository.updateItem(it) }
         }
     }

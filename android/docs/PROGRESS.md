@@ -495,6 +495,18 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
     Um servidor do adb aberto antes deu "No route to host" (sem acesso à rede local do macOS);
     `adb kill-server` e conectar de novo resolveu.
 
+- Tempo em segundos (9 dez, pedido da irmã: "Quem fica 5 minutos na prancha???"):
+  - O exercício de tempo tem unidade (`Exercise.timeUnit`, `min` ou `s`), escolhida na folha do item
+    ("Unidade", abaixo de Séries). O valor guardado continua em minutos (sessões, itens, backup); a
+    unidade só muda a tela (`TimeUnits` no `:domain`). Trocar a unidade converte o que está digitado
+    (0,5 a 1 min vira 30 a 60 s). Segundos são inteiros, até 3600.
+  - O passo do + e − passou a 1 min (era 5) ou 5 s. O número do meio do stepper é um campo: tocar
+    abre o teclado numérico (`Stepper(onValueTyped = ...)`), no cartão do Hoje e em editar registro.
+  - Room versão 2: `MIGRATION_1_2` acrescenta `exercise.time_unit` com `'min'`. `MigrationTest`
+    monta o banco versão 1 a partir de `schemas/.../1.json` e abre com o Room, que valida o schema.
+    No AVD, o build novo instalado por cima do antigo manteve os dados.
+  - `versionCode` 2, `versionName` 0.2. Daqui em diante cada release sobe o `versionCode`.
+
 ## Próximo passo
 
 Fases 0 a 5 prontas e o release assinado está no S23 com os dados do PWA. Dos testes do aparelho

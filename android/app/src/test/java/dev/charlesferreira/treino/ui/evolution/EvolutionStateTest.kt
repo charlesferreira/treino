@@ -160,7 +160,7 @@ class EvolutionStateTest {
         val runDay = buildDayDetail("2026-11-25", sessions[3], cardio, emptyList(), data.exercisesById, emptyList(), times)
         assertNull(runDay.volumeKg)
         assertNull(runDay.exercises.single().unit)
-        assertEquals("35 min, 5,2 km, esteira", timeText(runDay.exercises.single().times.single()))
+        assertEquals("35 min, 5,2 km, esteira", timeText(runDay.exercises.single().times.single(), dev.charlesferreira.treino.domain.TimeUnit.MINUTES))
     }
 
     @Test

@@ -58,7 +58,7 @@ fun EditSetSheet(
     }
 }
 
-/** A logged time entry: minutes only (km and place stay), or delete it. Not in the design. */
+/** A logged time entry: the time only (km and place stay), or delete it. Not in the design. */
 @Composable
 fun EditTimeSheet(
     exercise: Exercise,
@@ -70,14 +70,20 @@ fun EditTimeSheet(
     var minutes by rememberSaveable(time.id) { mutableDoubleStateOf(time.minutes) }
     Sheet(onDismiss) {
         SheetHeading("${exercise.name}, ${time.position + 1}º registro", time.loggedAt)
+        val unit = exercise.timeUnit
         Stepper(
-            value = PtBr.number(minutes),
-            onMinus = { minutes = max(0.0, minutes - MINUTES_STEP) },
-            onPlus = { minutes += MINUTES_STEP },
+            value = dev.charlesferreira.treino.domain.TimeUnits.number(minutes, unit),
+            onMinus = { minutes = dev.charlesferreira.treino.domain.TimeUnits.down(minutes, unit) },
+            onPlus = { minutes = dev.charlesferreira.treino.domain.TimeUnits.up(minutes, unit) },
             modifier = Modifier.fillMaxWidth(),
-            minusLabel = "−5",
-            plusLabel = "+5",
+            minusLabel = "−${timeStepLabel(unit)}",
+            plusLabel = "+${timeStepLabel(unit)}",
+            minusDescription = "Menos ${timeStepDescription(unit)}",
+            plusDescription = "Mais ${timeStepDescription(unit)}",
             valueFontSize = 17.sp,
+            onValueTyped = { text -> typedMinutes(text, unit)?.let { minutes = it } },
+            decimals = unit == dev.charlesferreira.treino.domain.TimeUnit.MINUTES,
+            valueDescription = dev.charlesferreira.treino.domain.TimeUnits.label(unit),
         )
         PrimaryButton("Salvar", onClick = { onSave(minutes) })
         GhostButton("Apagar registro", onClick = onDelete, icon = TreinoIcons.Trash, contentColor = Danger)

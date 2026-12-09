@@ -7,6 +7,8 @@ import dev.charlesferreira.treino.domain.ExerciseKind
 import dev.charlesferreira.treino.domain.ExerciseSearch
 import dev.charlesferreira.treino.domain.PtBr
 import dev.charlesferreira.treino.domain.Steps
+import dev.charlesferreira.treino.domain.TimeUnit
+import dev.charlesferreira.treino.domain.TimeUnits
 import dev.charlesferreira.treino.domain.Workout
 import dev.charlesferreira.treino.domain.WorkoutItem
 import dev.charlesferreira.treino.ui.evolution.equipmentTag
@@ -51,7 +53,8 @@ fun workoutSummary(items: List<WorkoutItem>, exercises: Map<String, Exercise>): 
     val allTime = items.all { exercises[it.exerciseId]?.kind == ExerciseKind.TIME }
     if (allTime) {
         if (items.size > 1) return "tempo, ${items.size} exercícios"
-        return minutesRange(items.single())?.let { "tempo, $it min" } ?: "tempo"
+        val single = items.single()
+        return timeRange(single, exercises[single.exerciseId])?.let { "tempo, $it" } ?: "tempo"
     }
     val sets = items.sumOf { it.sets }
     return "${plural(items.size, "exercício", "exercícios")}, ${plural(sets, "série", "séries")}"
@@ -92,7 +95,7 @@ fun buildWorkoutEdit(workout: Workout, items: List<WorkoutItem>, exercises: Map<
 fun itemLine(item: WorkoutItem, exercise: Exercise?): String {
     val time = exercise?.kind == ExerciseKind.TIME
     val main = if (time) {
-        val range = minutesRange(item)?.let { "$it min" }
+        val range = timeRange(item, exercise)
         when {
             range == null -> plural(item.sets, "série", "séries")
             item.sets == 1 -> range
@@ -106,8 +109,11 @@ fun itemLine(item: WorkoutItem, exercise: Exercise?): String {
 
 fun repsRange(item: WorkoutItem): String? = rangeText(item.repsMin?.toString(), item.repsMax?.toString())
 
-fun minutesRange(item: WorkoutItem): String? =
-    rangeText(item.minutesMin?.let(PtBr::number), item.minutesMax?.let(PtBr::number))
+/** "30–40 min", "30–60 s"; null without a range. */
+fun timeRange(item: WorkoutItem, exercise: Exercise?): String? {
+    val unit = exercise?.timeUnit ?: TimeUnit.MINUTES
+    return TimeUnits.range(item.minutesMin, item.minutesMax, unit)?.let { "$it ${TimeUnits.suffix(unit)}" }
+}
 
 private fun rangeText(min: String?, max: String?): String? = when {
     min != null && max != null && min != max -> "$min–$max"
@@ -144,11 +150,11 @@ sealed interface RangeInput {
 }
 
 /**
- * The two fields of "Repetições" or "Minutos". One filled = that value on both ends; reversed
- * ends are swapped. Reps are whole numbers from 1 to 999; minutes accept a comma, above 0 and up
- * to 600.
+ * The two fields of "Repetições", "Minutos" or "Segundos". One filled = that value on both ends;
+ * reversed ends are swapped. Reps and seconds are whole numbers from 1 to 999 (seconds to 3600);
+ * minutes accept a comma, above 0 and up to 600.
  */
-fun parseRange(minText: String, maxText: String, decimals: Boolean): RangeInput {
+fun parseRange(minText: String, maxText: String, decimals: Boolean, limit: Double = if (decimals) 600.0 else 999.0): RangeInput {
     fun parse(t: String): Double? {
         val s = t.trim().replace(',', '.')
         if (s.isEmpty()) return null
@@ -160,7 +166,6 @@ fun parseRange(minText: String, maxText: String, decimals: Boolean): RangeInput 
     if (a == null && b == null) return RangeInput.Empty
     val lo = a ?: b!!
     val hi = b ?: a!!
-    val limit = if (decimals) 600.0 else 999.0
     val ok = { v: Double -> !v.isNaN() && v > 0 && v <= limit }
     if (!ok(lo) || !ok(hi)) return RangeInput.Invalid
     return RangeInput.Ok(minOf(lo, hi), maxOf(lo, hi))
@@ -170,7 +175,11 @@ const val MAX_SETS = 20
 const val REST_STEP = 15
 const val MAX_REST = 600
 
-/** The editable copy of an item. Reps and minutes are kept apart so switching the kind loses nothing. */
+/**
+ * The editable copy of an item. Reps and time are kept apart so switching the kind loses nothing.
+ * [minutesMin] and [minutesMax] are the text of the time fields in [timeUnit] (seconds when it is
+ * [TimeUnit.SECONDS]); [applyTo] stores minutes.
+ */
 data class ItemDraft(
     val kind: ExerciseKind,
     val sets: Int,
@@ -180,9 +189,25 @@ data class ItemDraft(
     val minutesMax: String,
     val restSec: Int,
     val notes: String,
+    val timeUnit: TimeUnit = TimeUnit.MINUTES,
 ) {
     val range: RangeInput
-        get() = if (kind == ExerciseKind.TIME) parseRange(minutesMin, minutesMax, decimals = true) else parseRange(repsMin, repsMax, decimals = false)
+        get() = if (kind == ExerciseKind.TIME) timeRangeInput() else parseRange(repsMin, repsMax, decimals = false)
+
+    private fun timeRangeInput(): RangeInput = when (timeUnit) {
+        TimeUnit.MINUTES -> parseRange(minutesMin, minutesMax, decimals = true)
+        TimeUnit.SECONDS -> parseRange(minutesMin, minutesMax, decimals = false, limit = 3600.0)
+    }
+
+    /** The other unit, with the typed range converted (0,5–1 min becomes 30–60 s). */
+    fun withTimeUnit(unit: TimeUnit): ItemDraft {
+        if (unit == timeUnit) return this
+        fun convert(text: String): String {
+            val v = text.trim().replace(',', '.').toDoubleOrNull() ?: return text
+            return TimeUnits.number(TimeUnits.toMinutes(v, timeUnit), unit)
+        }
+        return copy(timeUnit = unit, minutesMin = convert(minutesMin), minutesMax = convert(minutesMax))
+    }
 
     val valid: Boolean get() = range !is RangeInput.Invalid
 
@@ -201,8 +226,8 @@ data class ItemDraft(
             sets = sets,
             repsMin = if (time) null else ok?.min?.toInt(),
             repsMax = if (time) null else ok?.max?.toInt(),
-            minutesMin = if (time) ok?.min else null,
-            minutesMax = if (time) ok?.max else null,
+            minutesMin = if (time) ok?.min?.let { TimeUnits.toMinutes(it, timeUnit) } else null,
+            minutesMax = if (time) ok?.max?.let { TimeUnits.toMinutes(it, timeUnit) } else null,
             restSec = restSec,
             notes = notes.trim().takeIf { it.isNotEmpty() },
         )
@@ -218,7 +243,7 @@ data class ItemDraft(
         } ?: "-"
         return listOf(
             "Séries" to sets.toString(),
-            (if (kind == ExerciseKind.TIME) "Minutos" else "Reps") to rangeText,
+            (if (kind == ExerciseKind.TIME) TimeUnits.label(timeUnit) else "Reps") to rangeText,
             "Descanso" to restText(restSec),
         )
     }
@@ -230,6 +255,7 @@ data class ItemDraft(
          */
         fun of(item: WorkoutItem, exercise: Exercise?): ItemDraft {
             val kind = exercise?.kind ?: ExerciseKind.LOAD
+            val unit = exercise?.timeUnit ?: TimeUnit.MINUTES
             val noReps = item.repsMin == null && item.repsMax == null
             val noMinutes = item.minutesMin == null && item.minutesMax == null
             val repsDefault = noReps && kind != ExerciseKind.LOAD
@@ -239,10 +265,11 @@ data class ItemDraft(
                 sets = item.sets,
                 repsMin = if (repsDefault) "8" else item.repsMin?.toString().orEmpty(),
                 repsMax = if (repsDefault) "12" else item.repsMax?.toString().orEmpty(),
-                minutesMin = if (minutesDefault) "20" else item.minutesMin?.let(PtBr::number).orEmpty(),
-                minutesMax = if (minutesDefault) "30" else item.minutesMax?.let(PtBr::number).orEmpty(),
+                minutesMin = if (minutesDefault) TimeUnits.number(20.0, unit) else item.minutesMin?.let { TimeUnits.number(it, unit) }.orEmpty(),
+                minutesMax = if (minutesDefault) TimeUnits.number(30.0, unit) else item.minutesMax?.let { TimeUnits.number(it, unit) }.orEmpty(),
                 restSec = item.restSec,
                 notes = item.notes.orEmpty(),
+                timeUnit = unit,
             )
         }
     }

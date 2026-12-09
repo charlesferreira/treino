@@ -35,11 +35,12 @@ class OnboardingViewModel(private val repository: TreinoRepository) : ViewModel(
     }
 }
 
-/** "3 × 8–12", "1 × 30–40 min". */
+/** "3 × 8–12", "1 × 30–40 min", "3 × 30–60 s". */
 fun target(item: WorkoutItem, exercise: Exercise?): String {
     val time = exercise?.kind == ExerciseKind.TIME
     val range = if (time) {
-        rangeText(item.minutesMin?.let(PtBr::number), item.minutesMax?.let(PtBr::number))?.let { "$it min" }
+        dev.charlesferreira.treino.domain.TimeUnits.range(item.minutesMin, item.minutesMax, exercise!!.timeUnit)
+            ?.let { "$it ${dev.charlesferreira.treino.domain.TimeUnits.suffix(exercise.timeUnit)}" }
     } else {
         rangeText(item.repsMin?.toString(), item.repsMax?.toString())
     }
