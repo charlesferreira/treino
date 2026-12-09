@@ -263,6 +263,38 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
     dados mantidos; screencap da Evolução rolada com as faixas sólidas atrás da barra de status e dos
     três botões.
 
+## Release pela Play (teste interno)
+
+Conta de desenvolvedor pessoal (ID 9147085864625402063), criada e paga em 9 dez 2026. O app vai para
+o teste interno, que chega por link de opt-in a até 100 testadores sem revisão longa. A produção, para
+conta pessoal nova, exige antes 14 dias de teste fechado com 12 testadores.
+
+- **Assinatura.** Play App Signing com a chave que já existe (`treino-release.jks`, alias `treino`),
+  enviada pela opção de exportar com o PEPK. A mesma chave segue como chave de upload. Assim o app da
+  loja tem a mesma assinatura do release instalado à mão no S23 e no celular da Babi, e a Play atualiza
+  por cima sem desinstalar nem perder dados. Na primeira vez a Play pode não atualizar sozinha um app
+  instalado por `adb`: abra a página do Treino na Play Store e toque em Atualizar.
+- **Política de privacidade.** `public/privacidade.html` do PWA, publicada pelo deploy do GitHub Pages
+  em https://charlesferreira.github.io/treino/privacidade.html. Fica fora do fallback do service worker
+  (`navigateFallbackDenylist` no `vite.config.ts`). Se o app passar a usar internet, analytics ou conta,
+  a página muda antes da versão.
+- **Declarações** (Conteúdo do app), com base no código: sem anúncios; app sem login; segurança dos
+  dados "não coleta nem compartilha" (não há permissão `INTERNET`, `allowBackup="false"`); público
+  18+; classificação pelo questionário (utilitário, sem conteúdo sensível); permissões de serviço em
+  primeiro plano (`mediaPlayback`, som do fim do descanso) e de alarme exato (`USE_EXACT_ALARM`, o
+  cronômetro de descanso é a função principal) declaradas com a justificativa.
+
+### Cada nova versão
+
+1. Suba `versionCode` (a Play recusa um código repetido) e `versionName` em `app/build.gradle.kts`.
+2. Copie `~/.android-keys/treino-keystore.properties` para `android/keystore.properties` (ignorado
+   pelo git) e gere o bundle: `./gradlew :app:bundleRelease`. Sai em
+   `app/build/outputs/bundle/release/app-release.aab`.
+3. Guarde uma cópia em `~/.android-keys/releases/treino-<versionName>-vc<versionCode>.aab`.
+4. Play Console > Treino > Testar e lançar > Teste interno > Criar nova versão: envie o `.aab`, escreva
+   as notas da versão em pt-BR e toque em Avançar e Salvar e publicar.
+5. Os testadores recebem a atualização pela Play Store, como qualquer app.
+
 ## Decisões tomadas sozinho
 
 - Package e applicationId `dev.charlesferreira.treino`.
