@@ -296,6 +296,10 @@ conta pessoal nova, exige antes 14 dias de teste fechado com 12 testadores.
   descanso agora é marcado pelo próprio serviço, com um wake lock parcial durante o descanso; serviço
   em primeiro plano mantém o wake lock no Doze. Testado no emulador com tela apagada e Doze forçado:
   15 s com 48 ms de atraso, 90 s com o app atualizado no meio com 8 ms. Detalhes em `SPIKE.md`.
+  No S23 (10 dez, release 0.3) tocou e vibrou na hora, 6 ms depois do previsto, com quatro −15s pelo
+  meio. A 0.3 está no teste interno desde 10 dez. Em Conteúdo do app a declaração de alarme exato
+  saiu da lista. A de serviço em primeiro plano ("Uso especial", tarefa "Outro") está com a descrição
+  escrita, mas só salva com um link de vídeo mostrando um descanso acabar com a tela bloqueada.
 - **Nome na loja.** Sem a página "Detalhes do app" preenchida, os testadores veem o nome temporário
   "dev.charlesferreira.treino (unreviewed)".
 
