@@ -265,24 +265,39 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
 
 ## Release pela Play (teste interno)
 
-Conta de desenvolvedor pessoal (ID 9147085864625402063), criada e paga em 9 dez 2026. O app vai para
-o teste interno, que chega por link de opt-in a até 100 testadores sem revisão longa. A produção, para
+Conta de desenvolvedor pessoal (ID 9147085864625402063), criada e paga em 9 dez 2026, identidade e
+telefone verificados em 10 dez. App "Treino" criado em 10 dez (ID do app 4972718245312636909). A versão
+0.2 (versionCode 2) está no teste interno desde 10 dez, para a lista de e-mails "Família" (Charles e
+Babi). Link de opt-in: https://play.google.com/apps/internaltest/4701713731102947114. A produção, para
 conta pessoal nova, exige antes 14 dias de teste fechado com 12 testadores.
 
-- **Assinatura.** Play App Signing com a chave que já existe (`treino-release.jks`, alias `treino`),
-  enviada pela opção de exportar com o PEPK. A mesma chave segue como chave de upload. Assim o app da
-  loja tem a mesma assinatura do release instalado à mão no S23 e no celular da Babi, e a Play atualiza
-  por cima sem desinstalar nem perder dados. Na primeira vez a Play pode não atualizar sozinha um app
-  instalado por `adb`: abra a página do Treino na Play Store e toque em Atualizar.
+- **Assinatura.** A chave de assinatura da Play é a do Treino (`treino-release.jks`, alias `treino`),
+  enviada com o PEPK (opção "Exportar e fazer upload de uma chave de um keystore Java"). A Console
+  mostra o mesmo SHA-256 `E8:A8:12:2F:…:F9:08:45`. O AAB vai assinado com a mesma chave, que é também a
+  chave de upload. Por isso o app da loja tem a assinatura do release instalado à mão no S23 e no
+  celular da Babi, e a Play atualiza por cima sem desinstalar nem perder dados. Na primeira vez a Play
+  pode não atualizar sozinha um app instalado por `adb`: abra a página do Treino na Play Store e toque
+  em Atualizar.
+- **Proteção automática** da Play está ligada (veio ligada na criação). Ela põe uma checagem de
+  instalador no app servido pela Play; quem tiver o app de outra fonte recebe um pedido para baixar
+  pela Play. Desliga em Integridade do app, se atrapalhar.
 - **Política de privacidade.** `public/privacidade.html` do PWA, publicada pelo deploy do GitHub Pages
   em https://charlesferreira.github.io/treino/privacidade.html. Fica fora do fallback do service worker
   (`navigateFallbackDenylist` no `vite.config.ts`). Se o app passar a usar internet, analytics ou conta,
   a página muda antes da versão.
-- **Declarações** (Conteúdo do app), com base no código: sem anúncios; app sem login; segurança dos
-  dados "não coleta nem compartilha" (não há permissão `INTERNET`, `allowBackup="false"`); público
-  18+; classificação pelo questionário (utilitário, sem conteúdo sensível); permissões de serviço em
-  primeiro plano (`mediaPlayback`, som do fim do descanso) e de alarme exato (`USE_EXACT_ALARM`, o
-  cronômetro de descanso é a função principal) declaradas com a justificativa.
+- **Declarações** (Conteúdo do app), com base no código. Feitas em 10 dez: política de privacidade, sem
+  anúncios, login sem restrição, sem ID de publicidade (o manifest final não tem `AD_ID` nem
+  `INTERNET`), não é app governamental, sem recursos financeiros, saúde "Atividade e condicionamento
+  físicos", público 18+, segurança dos dados "nenhuma coleta, nada compartilhado". Pendentes (não
+  bloqueiam o teste interno, bloqueiam a produção):
+  - Classificação de conteúdo: o questionário do IARC pede o aceite dos termos.
+  - Serviço em primeiro plano `mediaPlayback` (`RestTimerService`): a Play só aceita "reprodução de
+    mídia" ou "picture-in-picture"; "Outro" pede um vídeo demonstrando o uso. O serviço é um cronômetro
+    de descanso, então o tipo certo precisa ser revisto no código.
+  - `USE_EXACT_ALARM`: a Play só aceita apps cuja função principal é despertador ou agenda. O Treino
+    precisa trocar por `SCHEDULE_EXACT_ALARM` (o usuário concede) ou deixar o alarme exato.
+- **Nome na loja.** Sem a página "Detalhes do app" preenchida, os testadores veem o nome temporário
+  "dev.charlesferreira.treino (unreviewed)".
 
 ### Cada nova versão
 
