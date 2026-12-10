@@ -288,9 +288,9 @@ conta pessoal nova, exige antes 14 dias de teste fechado com 12 testadores.
 - **Declarações** (Conteúdo do app), com base no código. Feitas em 10 dez: política de privacidade, sem
   anúncios, login sem restrição, sem ID de publicidade (o manifest final não tem `AD_ID` nem
   `INTERNET`), não é app governamental, sem recursos financeiros, saúde "Atividade e condicionamento
-  físicos", público 18+, segurança dos dados "nenhuma coleta, nada compartilhado". Pendentes (não
-  bloqueiam o teste interno, bloqueiam a produção):
-  - Classificação de conteúdo: o questionário do IARC pede o aceite dos termos.
+  físicos", público 18+, segurança dos dados "nenhuma coleta, nada compartilhado", classificação do IARC Livre
+  (Brasil e EUA, tudo "Não" no questionário). Pendentes (não bloqueiam o teste interno, bloqueiam a
+  produção):
   - Serviço em primeiro plano `mediaPlayback` (`RestTimerService`): a Play só aceita "reprodução de
     mídia" ou "picture-in-picture"; "Outro" pede um vídeo demonstrando o uso. O serviço é um cronômetro
     de descanso, então o tipo certo precisa ser revisto no código.
