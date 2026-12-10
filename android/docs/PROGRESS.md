@@ -289,13 +289,13 @@ conta pessoal nova, exige antes 14 dias de teste fechado com 12 testadores.
   anúncios, login sem restrição, sem ID de publicidade (o manifest final não tem `AD_ID` nem
   `INTERNET`), não é app governamental, sem recursos financeiros, saúde "Atividade e condicionamento
   físicos", público 18+, segurança dos dados "nenhuma coleta, nada compartilhado", classificação do IARC Livre
-  (Brasil e EUA, tudo "Não" no questionário). Pendentes (não bloqueiam o teste interno, bloqueiam a
-  produção):
-  - Serviço em primeiro plano `mediaPlayback` (`RestTimerService`): a Play só aceita "reprodução de
-    mídia" ou "picture-in-picture"; "Outro" pede um vídeo demonstrando o uso. O serviço é um cronômetro
-    de descanso, então o tipo certo precisa ser revisto no código.
-  - `USE_EXACT_ALARM`: a Play só aceita apps cuja função principal é despertador ou agenda. O Treino
-    precisa trocar por `SCHEDULE_EXACT_ALARM` (o usuário concede) ou deixar o alarme exato.
+  (Brasil e EUA, tudo "Não" no questionário).
+- **Permissões que a Play restringe** (versão 0.3, versionCode 3, 10 dez). O `RestTimerService` é
+  `specialUse`, com a justificativa na propriedade `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` do manifest, e o
+  app não pede mais alarme exato (`USE_EXACT_ALARM` e `SCHEDULE_EXACT_ALARM` saíram). O fim do
+  descanso agora é marcado pelo próprio serviço, com um wake lock parcial durante o descanso; serviço
+  em primeiro plano mantém o wake lock no Doze. Testado no emulador com tela apagada e Doze forçado:
+  15 s com 48 ms de atraso, 90 s com o app atualizado no meio com 8 ms. Detalhes em `SPIKE.md`.
 - **Nome na loja.** Sem a página "Detalhes do app" preenchida, os testadores veem o nome temporário
   "dev.charlesferreira.treino (unreviewed)".
 

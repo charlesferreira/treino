@@ -1,5 +1,24 @@
 # Spike: o timer de descanso toca com a tela apagada
 
+> **Mudou em 10 dez (versão 0.3), por causa da Play.** O serviço deixou de ser `mediaPlayback`
+> (a Play só aceita esse tipo para reprodução de mídia) e passou a `specialUse`, com permissão
+> `FOREGROUND_SERVICE_SPECIAL_USE`. O alarme exato saiu (`USE_EXACT_ALARM` é só para despertador e
+> agenda): o serviço marca o fim com um `Handler` na thread principal e segura um `PARTIAL_WAKE_LOCK`
+> (`treino:rest`) do início ao fim do descanso, mais 15 s. Wake lock de processo com serviço em
+> primeiro plano vale no Doze. `−15s`, `+15s` e `+30s` mandam `ACTION_RESUME` ao serviço, que rearma
+> o fim; chegando a zero, `ACTION_DONE`. O `RestRestoreReceiver` sobe o serviço direto
+> (`BOOT_COMPLETED` e `MY_PACKAGE_REPLACED` liberam iniciar serviço em primeiro plano, e o Android 15
+> só proíbe isso no boot para outros tipos). `RestAlarms` e `RestDoneReceiver` saíram. O resto
+> abaixo (alerta, som, vibração, notificação, Live Update) não mudou.
+>
+> | Cenário (emulador, API 36.1, tela apagada, Doze forçado) | Agendado | Disparou | Atraso |
+> |---|---|---|---|
+> | 15 s | 13:46:46.233 | 13:46:46.281 | 48 ms |
+> | 90 s, app atualizado (`adb install -r`) 12 s depois do início | 13:48:32.257 | 13:48:32.265 | 8 ms |
+>
+> `dumpsys activity services` mostra `types=0x40000000` (specialUse) e a notificação com
+> `PROMOTED_ONGOING`. Vibração `usage: ALARM` e foco de áudio `MAY_DUCK` como antes.
+
 Fase 0 do `docs/native-plan.md`. Validado em 26/11/2026 no emulador, AVD "Treino"
 (Android 16 QPR2, API 36.1, imagem `google_apis_playstore` arm64). O Galaxy S23 Ultra
 (One UI 8.5) ainda falta: ver "Para testar no S23" no fim.

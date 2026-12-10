@@ -28,7 +28,7 @@ fun interface RestOverHandler {
 
 /**
  * Entry point of the rest timer. Everything here works from a fresh process: the state lives in
- * [RestTimerStore], the end of the rest is an exact alarm, and nothing counts time.
+ * [RestTimerStore], the service times the end of the rest, and the screens count nothing.
  *
  * Phase 4 usage:
  * ```
@@ -66,7 +66,7 @@ object RestTimer {
     }
 
     /**
-     * Brings the service and the alarm back for a rest the store says is running (after an app
+     * Brings the service back for a rest the store says is running (after an app
      * update or the process being killed). Idempotent; call when the app comes to the front.
      */
     fun resumeIfActive(context: Context) {
@@ -100,27 +100,17 @@ object RestTimer {
         if (next == current) return
         store.save(next)
         Log.i(RestLog.TAG, "adjusted by ${deltaMs / 1000}s, ends ${RestLog.time(next.endsAtMs)}")
-        val alarms = RestAlarms(context)
         if (RestMath.isDue(next, now)) {
-            // An exact alarm for "now" lands in the next AlarmManager batch, seconds late: ring directly.
-            alarms.cancel()
             startService(context, RestTimerService.doneIntent(context))
             return
         }
-        alarms.schedule(next.endsAtMs)
-        val notifications = RestNotifications(context)
-        if (wasFinished) {
-            notifications.cancelDone()
-            // Back to resting: the ongoing notification belongs to the foreground service again.
-            startService(context, RestTimerService.resumeIntent(context))
-        } else {
-            notifications.notifyOngoing(next)
-        }
+        if (wasFinished) RestNotifications(context).cancelDone()
+        // The service re-arms its timer for the new end and re-posts the ongoing notification.
+        startService(context, RestTimerService.resumeIntent(context))
     }
 
     /** Ends the rest now without the alert. */
     fun skip(context: Context) {
-        RestAlarms(context).cancel()
         RestTimerStore(context).clear()
         RestNotifications(context).cancelDone()
         context.stopService(android.content.Intent(context, RestTimerService::class.java))
@@ -141,7 +131,7 @@ object RestTimer {
             context.startForegroundService(intent)
         } catch (e: IllegalStateException) {
             // A notification action grants a temporary FGS-start exemption, so this is not expected;
-            // if it happens the alarm still fires and the next start brings the service back.
+            // if it happens the next time the app comes to the front brings the service back.
             if (Build.VERSION.SDK_INT >= 31 && e is ForegroundServiceStartNotAllowedException) {
                 Log.e(RestLog.TAG, "foreground service start not allowed", e)
             } else {

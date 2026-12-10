@@ -6,22 +6,8 @@ import android.content.Intent
 import android.util.Log
 import kotlinx.coroutines.launch
 
-/** Fired by AlarmManager at the end of the rest. Hands off to the service, which owns the alert. */
-class RestDoneReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val state = RestTimerStore(context).load()
-        val now = System.currentTimeMillis()
-        Log.i(
-            RestLog.TAG,
-            "alarm fired at ${RestLog.time(now)}, scheduled ${state?.let { RestLog.time(it.endsAtMs) }}, " +
-                "delay ${state?.let { now - it.endsAtMs }} ms",
-        )
-        context.startForegroundService(RestTimerService.doneIntent(context))
-    }
-}
-
 /**
- * Notification buttons. Adjusts the store, reschedules the alarm and refreshes the notification
+ * Notification buttons. Adjusts the store, tells the service about the new end and refreshes the notification
  * without opening the app. Runs in a fresh process just as well, since everything is in the store.
  */
 class RestActionReceiver : BroadcastReceiver() {
@@ -66,9 +52,9 @@ class RestActionReceiver : BroadcastReceiver() {
 }
 
 /**
- * After a reboot or an app update the system has dropped our alarm (and killed the service).
- * Only the alarm is put back: Android 15+ refuses a mediaPlayback FGS started from BOOT_COMPLETED,
- * and the alarm firing is itself an exemption that brings the service up (same as zazen).
+ * After a reboot or an app update the system has killed the service. Both broadcasts allow a
+ * foreground service start, and Android 15+ refuses it from BOOT_COMPLETED only for some types,
+ * not specialUse, so the service comes straight back (and rings at once if the end has passed).
  */
 class RestRestoreReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -82,7 +68,11 @@ class RestRestoreReceiver : BroadcastReceiver() {
             store.save(state.copy(finished = true))
             Log.i(RestLog.TAG, "rest ended ${now - state.endsAtMs} ms ago, marked finished without alert")
         } else {
-            RestAlarms(context).schedule(maxOf(state.endsAtMs, now))
+            try {
+                context.startForegroundService(RestTimerService.resumeIntent(context))
+            } catch (e: IllegalStateException) {
+                Log.e(RestLog.TAG, "could not bring the rest service back on ${intent.action}", e)
+            }
         }
     }
 

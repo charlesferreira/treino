@@ -5,6 +5,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -14,14 +15,15 @@ import dev.charlesferreira.treino.R
 import kotlinx.coroutines.launch
 
 /**
- * Foreground service for the duration of a rest. It owns the ongoing notification and the
- * end-of-rest alert; the countdown itself is the notification's chronometer plus one exact
- * alarm, so nothing here ticks. State lives in [RestTimerStore], so a fresh process carries on.
+ * Foreground service for the duration of a rest. It owns the ongoing notification, the end of the
+ * rest and its alert. The end is a main-thread timer under a partial wake lock held for the rest
+ * (a foreground service keeps its wake locks in Doze), so no exact alarm is needed. State lives in
+ * [RestTimerStore], so a fresh process carries on.
  */
 class RestTimerService : Service() {
 
     private lateinit var store: RestTimerStore
-    private lateinit var alarms: RestAlarms
+    private var restLock: PowerManager.WakeLock? = null
     private lateinit var notifications: RestNotifications
     private val main = Handler(Looper.getMainLooper())
     private var ringing = false
@@ -29,7 +31,6 @@ class RestTimerService : Service() {
     override fun onCreate() {
         super.onCreate()
         store = RestTimerStore(this)
-        alarms = RestAlarms(this)
         notifications = RestNotifications(this)
         notifications.createChannels()
     }
@@ -50,7 +51,7 @@ class RestTimerService : Service() {
                     notifications.cancelDone()
                     notifications.cancelWorkout()
                     goForeground(notifications.ongoing(state))
-                    alarms.schedule(state.endsAtMs)
+                    arm(state, now)
                     Log.i(RestLog.TAG, "rest started: ${request.durationMs} ms, ends ${RestLog.time(state.endsAtMs)}")
                 }
             }
@@ -72,6 +73,7 @@ class RestTimerService : Service() {
     override fun onDestroy() {
         Log.i(RestLog.TAG, "service onDestroy")
         main.removeCallbacksAndMessages(null)
+        disarm()
         super.onDestroy()
     }
 
@@ -86,7 +88,7 @@ class RestTimerService : Service() {
                 stopSelfSoon()
             }
             RestMath.isDue(state, now) && now - state.endsAtMs > STALE_MS -> {
-                // The alarm was lost (app update, killed process) long ago: no late alert.
+                // The service was gone (app update, killed process) until long after the end: no late alert.
                 Log.i(RestLog.TAG, "rest ended ${now - state.endsAtMs} ms ago, finishing without alert")
                 store.save(state.copy(finished = true))
                 goForeground(placeholder())
@@ -99,7 +101,7 @@ class RestTimerService : Service() {
             else -> {
                 notifications.cancelWorkout()
                 goForeground(notifications.ongoing(state))
-                alarms.schedule(state.endsAtMs)
+                arm(state, now)
                 Log.i(RestLog.TAG, "restored rest, ends ${RestLog.time(state.endsAtMs)}")
             }
         }
@@ -118,7 +120,7 @@ class RestTimerService : Service() {
         )
         val finished = state.copy(finished = true)
         store.save(finished)
-        alarms.cancel()
+        disarm()
         // A plain heads-up. Posting it as the FGS notification (to get setColorized honored) was tried
         // on the emulator: still not colorized, and it was left non-dismissible. See docs/SPIKE.md.
         // With the app on screen the done pill shows it instead of a heads-up over the app.
@@ -153,6 +155,38 @@ class RestTimerService : Service() {
         }
     }
 
+    /** Fires at the end of the rest. Reads the store again: −15s/+15s may have moved the end. */
+    private val endOfRest = Runnable {
+        val state = store.load()
+        val now = System.currentTimeMillis()
+        when {
+            state == null || state.finished -> disarm()
+            RestMath.isDue(state, now) -> {
+                Log.i(RestLog.TAG, "timer fired at ${RestLog.time(now)}, scheduled ${RestLog.time(state.endsAtMs)}, delay ${now - state.endsAtMs} ms")
+                ring(state, now)
+            }
+            else -> arm(state, now)
+        }
+    }
+
+    /** Keeps the CPU awake until the end of the rest and times it on the main thread. */
+    private fun arm(state: RestState, now: Long) {
+        val remaining = (state.endsAtMs - now).coerceAtLeast(0)
+        main.removeCallbacks(endOfRest)
+        val lock = restLock ?: getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "treino:rest")
+            .apply { setReferenceCounted(false) }
+            .also { restLock = it }
+        lock.acquire(remaining + REST_LOCK_MARGIN_MS)
+        main.postDelayed(endOfRest, remaining)
+        Log.i(RestLog.TAG, "rest end armed at ${RestLog.time(state.endsAtMs)} (in $remaining ms)")
+    }
+
+    private fun disarm() {
+        main.removeCallbacks(endOfRest)
+        restLock?.let { if (it.isHeld) it.release() }
+    }
+
     /** Re-posts the rest notification every second so its bar empties; stops when the rest ends. */
     private val tick = object : Runnable {
         override fun run() {
@@ -172,7 +206,11 @@ class RestTimerService : Service() {
 
     private fun goForeground(notification: Notification) {
         startTicking()
-        startForeground(RestNotifications.ID_REST, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(RestNotifications.ID_REST, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(RestNotifications.ID_REST, notification)
+        }
         notifications.logPromotionState(notification)
     }
 
@@ -196,6 +234,8 @@ class RestTimerService : Service() {
         private const val VIBRATION_MS = 1_200L
         private const val STALE_MS = 60_000L
         private const val TICK_MS = 1_000L
+        /** The rest lock outlives the planned end a little, in case the end moves while ringing. */
+        private const val REST_LOCK_MARGIN_MS = 15_000L
 
         private const val EXTRA_DURATION_MS = "duration_ms"
         private const val EXTRA_WORKOUT = "workout"
