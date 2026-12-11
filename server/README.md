@@ -38,7 +38,7 @@ O Google e o código chegam à mesma conta quando o e-mail é o mesmo.
 
 ## Sincronização
 
-O Room continua sendo a fonte no celular, e o app funciona sem rede. Cada linha tem `updated_at` (milissegundos da última mudança), `deleted` (lápide) e, no servidor, `rev`, um número por pessoa que só cresce. O app manda as linhas que mudou e recebe as que têm `rev` acima do cursor que ele guarda, em páginas de 2.000. Quando a mesma linha muda nos dois lados, fica a mudança com o `updated_at` mais novo. A chave de cada linha é `(user_id, id)`, porque o catálogo tem os mesmos ids nos dois celulares.
+O Room continua sendo a fonte no celular, e o app funciona sem rede. Cada linha tem `updated_at` (milissegundos da última mudança), `deleted` (lápide) e, no servidor, `rev`, um número por pessoa que só cresce. O app manda as linhas que mudou e recebe as que têm `rev` acima do cursor que ele guarda, em páginas de 2.000. Quando a mesma linha muda nos dois lados, fica a mudança com o `updated_at` mais novo. Uma linha apagada no celular vai como lápide só com `{id, updated_at, deleted: true}`: o servidor marca a dele como apagada (se tiver e se a dele não for mais nova) e não cria nada quando nunca teve a linha. A chave de cada linha é `(user_id, id)`, porque o catálogo tem os mesmos ids nos dois celulares.
 
 ## Banco (Neon)
 

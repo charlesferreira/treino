@@ -160,6 +160,23 @@ https://claude.ai/artifact/DkTuANNtUVA92i4SdUg1Ff, página "Telas por aba" (`des
   sets: {}}`). A sessão continua entrando (guarda o treino escolhido do dia, como o PWA usa na
   sugestão), mas a prévia agora conta dias como Evolução > Dias: com série, tempo ou nota (dizia 12).
 
+- [x] Conta e sincronização (11 dez, versão 0.4, Room 3). Login em Perfil > Conta > Entrar: Google pelo
+  Credential Manager (só aparece com `treino.googleWebClientId` no `local.properties`) ou código de 6
+  dígitos por e-mail. Sem login o app segue igual. Room 3: `pending_change` e `sync_state`, com triggers
+  AFTER INSERT/UPDATE/DELETE nas 6 tabelas (`data/SyncSchema.kt`), quietos enquanto um pull é aplicado.
+  `sync/SyncEngine.kt`: push em lotes de 500 pela ordem dos pais (linha que sumiu vai como lápide só com
+  id), depois pull até `more=false` numa transação; a primeira sincronização de uma conta puxa antes de
+  mandar e semeia tudo com `changed_at` 0, então o que o servidor já tem ganha. Roda ao abrir o app, ao
+  terminar o treino (na hora; sem rede, um WorkManager espera a rede) e a cada 6 h com rede. Token cifrado
+  com chave do Android Keystore (`sync/AccountStore.kt`). Perfil: conta, "sincronizado hoje às…", Sair e
+  Apagar conta. Testes: `SyncEngineTest` (contra um servidor falso com as regras do `sync.ts`) e
+  `MigrationTest` 2→3. No AVD "Treino", contra o servidor local: atualização da 0.2 migrou (211 séries,
+  18 triggers, fila vazia); entrar por código (código errado avisa); 506 linhas subiram e os números
+  bateram com o Postgres; série registrada e treino terminado chegaram ao servidor; `choose_workout` pelo
+  MCP mudou o Hoje para Pernas A; Sair revogou o token; entrar de novo puxou tudo sem duplicar; Apagar
+  conta apagou no servidor e manteve o celular. Release com R8 builda; não foi instalado (o release só
+  fala HTTPS, e o servidor local é HTTP).
+
 - [x] Transições (26 nov, pedido depois do primeiro uso no S23). Entre abas, a tela desliza na ordem
   da barra (Hoje → Evolução vem da direita, Treinos → Hoje da esquerda). Telas empurradas (Perfil,
   dia, treino, exercício, Backup...) entram pela direita sobre a atual, que recua 25% e escurece um

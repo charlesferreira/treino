@@ -16,9 +16,18 @@ android {
         applicationId = "dev.charlesferreira.treino"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The server and the Google web client, from android/local.properties (git-ignored). Without
+        // them the app builds and works offline; signing in says the server is not set up.
+        val local = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        fun quoted(key: String) = "\"" + (local.getProperty(key) ?: "").replace("\"", "") + "\""
+        buildConfigField("String", "API_BASE_URL", quoted("treino.apiBaseUrl"))
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", quoted("treino.googleWebClientId"))
     }
 
     // Release signing comes from android/keystore.properties (git-ignored), as in zazen.
@@ -82,6 +91,11 @@ dependencies {
     implementation(libs.haze.blur)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.okhttp)
     testImplementation(kotlin("test"))
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)

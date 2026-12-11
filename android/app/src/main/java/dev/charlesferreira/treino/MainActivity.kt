@@ -31,6 +31,11 @@ class MainActivity : ComponentActivity() {
         OpenNext.handle(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        appContainer.sync.request()
+    }
+
     override fun onResume() {
         super.onResume()
         RestTimer.appInForeground = true

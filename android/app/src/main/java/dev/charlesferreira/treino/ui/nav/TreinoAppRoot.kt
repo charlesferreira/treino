@@ -46,6 +46,7 @@ import dev.charlesferreira.treino.ui.profile.BackupScreen
 import dev.charlesferreira.treino.ui.profile.LoadReviewScreen
 import dev.charlesferreira.treino.ui.profile.OnboardingScreen
 import dev.charlesferreira.treino.ui.profile.ProfileScreen
+import dev.charlesferreira.treino.ui.profile.SignInScreen
 import dev.charlesferreira.treino.ui.screens.RootViewModel
 import dev.charlesferreira.treino.ui.screens.SubScreenHeader
 import dev.charlesferreira.treino.ui.workouts.ExercisePickerScreen
@@ -159,6 +160,7 @@ private fun TreinoNavHost(start: Any, workoutRunning: Boolean) {
                     onBack = back,
                     onLoadReview = { nav.navigate(LoadReviewRoute) },
                     onBackup = { nav.navigate(BackupRoute()) },
+                    onSignIn = { nav.navigate(SignInRoute) { launchSingleTop = true } },
                     onTimerSpike = { nav.navigate(TimerSpikeRoute) },
                 )
             }
@@ -215,6 +217,7 @@ private fun TreinoNavHost(start: Any, workoutRunning: Boolean) {
                 )
             }
             screen<LoadReviewRoute> { LoadReviewScreen(onBack = back) }
+            screen<SignInRoute> { SignInScreen(onBack = back, onDone = back) }
             if (BuildConfig.DEBUG) {
                 screen<TimerSpikeRoute> {
                     Column(Modifier.fillMaxSize().statusBarsPadding().padding(start = 14.dp, end = 14.dp, top = 6.dp)) {

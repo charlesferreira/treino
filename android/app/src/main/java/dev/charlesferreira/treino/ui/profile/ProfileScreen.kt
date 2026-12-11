@@ -57,7 +57,7 @@ import dev.charlesferreira.treino.ui.today.SheetTitle
  * spike and the sample workout at the end.
  */
 @Composable
-fun ProfileScreen(onBack: () -> Unit, onLoadReview: () -> Unit, onBackup: () -> Unit, onTimerSpike: () -> Unit) {
+fun ProfileScreen(onBack: () -> Unit, onLoadReview: () -> Unit, onBackup: () -> Unit, onSignIn: () -> Unit, onTimerSpike: () -> Unit) {
     val container = appContainer()
     val vm = viewModel { ProfileViewModel(container.repository) }
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -113,6 +113,7 @@ fun ProfileScreen(onBack: () -> Unit, onLoadReview: () -> Unit, onBackup: () -> 
         }
         SectionLabel("Dados")
         Card { CardRow("Backup", subtitle = state.backup, onClick = onBackup, trailing = { Chevron() }) }
+        AccountSection(onSignIn)
         if (BuildConfig.DEBUG) {
             Spacer(Modifier.height(24.dp))
             SectionLabel("Debug")

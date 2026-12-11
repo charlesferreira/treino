@@ -9,6 +9,10 @@ import dev.charlesferreira.treino.data.SettingsStore
 import dev.charlesferreira.treino.data.TimerSwitches
 import dev.charlesferreira.treino.data.TreinoDatabase
 import dev.charlesferreira.treino.data.TreinoRepository
+import dev.charlesferreira.treino.sync.AccountStore
+import dev.charlesferreira.treino.sync.HttpTreinoApi
+import dev.charlesferreira.treino.sync.SyncEngine
+import dev.charlesferreira.treino.sync.SyncManager
 import dev.charlesferreira.treino.timer.RestNotifications
 import dev.charlesferreira.treino.timer.RestOverHandler
 import dev.charlesferreira.treino.timer.RestTimer
@@ -43,6 +47,11 @@ class AppContainer(context: Context) {
     val repository: TreinoRepository by lazy { TreinoRepository(database, settings) }
 
     val workoutTimer: WorkoutTimer by lazy { WorkoutTimer(app, repository) }
+
+    val sync: SyncManager by lazy {
+        val api = HttpTreinoApi(BuildConfig.API_BASE_URL)
+        SyncManager(app, api, SyncEngine(database, api), AccountStore(app), appScope)
+    }
 }
 
 class TreinoApp : Application() {

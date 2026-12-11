@@ -83,4 +83,28 @@ describe('sync', () => {
     const after = await sync(token, { since: cursor });
     expect(after.body.changes.set_entry).toEqual([expect.objectContaining({ id: 'set-1', deleted: true })]);
   });
+
+  it('takes a tombstone with only the id, and keeps a later change over it', async () => {
+    const { token } = await h.signIn('h@example.com');
+    await sync(token, { changes: { ...plan(), workout_session: [session('s-1', '2026-12-08', 'w-seg')], set_entry: [set('set-1', 's-1', 'ex-supino', 0, 40), { ...set('set-2', 's-1', 'ex-supino', 1, 40), updated_at: t0 + 50 }] } });
+    const { cursor } = (await sync(token, { since: 0 })).body;
+    const res = await sync(token, {
+      changes: {
+        set_entry: [
+          { id: 'set-1', updated_at: t0 + 10, deleted: true },
+          { id: 'set-2', updated_at: t0 + 10, deleted: true },
+          { id: 'never-seen', updated_at: t0 + 10, deleted: true },
+        ],
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ accepted: 2, stale: 1 });
+    const after = await sync(token, { since: cursor });
+    expect(after.body.changes.set_entry).toEqual([expect.objectContaining({ id: 'set-1', deleted: true, weight_kg: 40, updated_at: t0 + 10 })]);
+  });
+
+  it('refuses a bare row that is not a tombstone', async () => {
+    const { token } = await h.signIn('i@example.com');
+    expect((await sync(token, { changes: { set_entry: [{ id: 'x', updated_at: t0, deleted: false }] } })).status).toBe(400);
+  });
 });

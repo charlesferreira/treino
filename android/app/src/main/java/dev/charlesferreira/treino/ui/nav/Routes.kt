@@ -14,6 +14,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object ProfileRoute
 
+@Serializable data object SignInRoute
+
 // Hoje (switching the workout, the note and editing a set are sheets of Hoje)
 @Serializable data class SummaryRoute(val date: String)
 

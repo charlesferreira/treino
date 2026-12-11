@@ -16,8 +16,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SessionEntity::class,
         SetEntryEntity::class,
         TimeEntryEntity::class,
+        PendingChangeEntity::class,
+        SyncStateEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -32,7 +34,8 @@ abstract class TreinoDatabase : RoomDatabase() {
 
         fun open(context: Context): TreinoDatabase =
             Room.databaseBuilder(context.applicationContext, TreinoDatabase::class.java, FILE_NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addCallback(SyncSchema.callback)
                 .build()
 
         /** 2: the exercise's time unit (minutes or seconds); everything before stays in minutes. */
@@ -42,8 +45,18 @@ abstract class TreinoDatabase : RoomDatabase() {
             }
         }
 
+        /** 3: sync bookkeeping (pending_change, sync_state) and the triggers that fill it. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                SyncSchema.createTables(db)
+                SyncSchema.install(db)
+            }
+        }
+
         /** For tests. */
         fun inMemory(context: Context): TreinoDatabase =
-            Room.inMemoryDatabaseBuilder(context.applicationContext, TreinoDatabase::class.java).build()
+            Room.inMemoryDatabaseBuilder(context.applicationContext, TreinoDatabase::class.java)
+                .addCallback(SyncSchema.callback)
+                .build()
     }
 }

@@ -3,6 +3,7 @@ package dev.charlesferreira.treino.ui.today
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.charlesferreira.treino.appContainer
 import dev.charlesferreira.treino.data.DaySummary
 import dev.charlesferreira.treino.data.ExerciseDay
 import dev.charlesferreira.treino.data.Settings
@@ -353,6 +354,7 @@ class TodayViewModel(
         viewModelScope.launch {
             if (RestTimer.state(app) != null) RestTimer.skip(app)
             if (at != null) repository.finishSession(date, at) else repository.finishSession(date)
+            app.appContainer.sync.request()
             then()
         }
     }

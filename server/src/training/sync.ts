@@ -9,11 +9,21 @@ import { columnsOf, rowSchemas, tableNames, toDb, type TableName } from './table
 export const pushLimit = 1000;
 export const pullLimit = 2000;
 
+// A row the phone deleted no longer exists there, so its tombstone carries only the id and when.
+// It marks the server's row deleted (if the server has one and its change is not later).
+export const tombstone = z
+  .object({ id: z.string().min(1).max(100), updated_at: z.number().int().nonnegative(), deleted: z.literal(true) })
+  .strict()
+  .transform((row) => ({ ...row, tombstoneOnly: true as const }));
+
+const changeOf = <T extends TableName>(table: T) => z.union([tombstone, rowSchemas[table]]);
+type Change<T extends TableName> = z.infer<ReturnType<typeof changeOf<T>>>;
+
 export const syncRequest = z.object({
   since: z.number().int().nonnegative().default(0),
   changes: z
-    .object(Object.fromEntries(tableNames.map((t) => [t, z.array(rowSchemas[t]).default([])])) as {
-      [T in TableName]: z.ZodDefault<z.ZodArray<(typeof rowSchemas)[T]>>;
+    .object(Object.fromEntries(tableNames.map((t) => [t, z.array(changeOf(t)).default([])])) as {
+      [T in TableName]: z.ZodDefault<z.ZodArray<ReturnType<typeof changeOf<T>>>>;
     })
     .partial()
     .default({}),
@@ -44,12 +54,29 @@ export async function upsertRow(db: Db, userId: string, table: TableName, row: R
   return rowCount === 1;
 }
 
+// Accepted when the row is now a tombstone, or the server never had it (nothing to delete).
+export async function deleteRow(db: Db, userId: string, table: TableName, id: string, updatedAt: number): Promise<boolean> {
+  const { rows } = await db.query<{ applied: boolean }>(
+    `with marked as (
+       update ${table} set deleted = true, updated_at = $3
+       where user_id = $1 and id = $2 and updated_at <= $3 returning 1
+     )
+     select exists (select 1 from marked) or not exists (select 1 from ${table} where user_id = $1 and id = $2) as applied`,
+    [userId, id, updatedAt],
+  );
+  return rows[0]!.applied;
+}
+
 export async function push(db: Db, userId: string, changes: SyncRequest['changes']): Promise<{ accepted: number; stale: number }> {
   let accepted = 0;
   let stale = 0;
   for (const table of tableNames) {
-    for (const row of changes[table] ?? []) {
-      if (await upsertRow(db, userId, table, row)) accepted++;
+    for (const row of (changes[table] ?? []) as Change<TableName>[]) {
+      const applied =
+        'tombstoneOnly' in row
+          ? await deleteRow(db, userId, table, row.id, row.updated_at)
+          : await upsertRow(db, userId, table, row as Record<string, unknown>);
+      if (applied) accepted++;
       else stale++;
     }
   }

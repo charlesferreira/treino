@@ -135,3 +135,25 @@ data class DayRow(
 data class SetWithDate(@Embedded val set: SetEntryEntity, val date: String)
 
 data class TimeWithDate(@Embedded val time: TimeEntryEntity, val date: String)
+
+/*
+ * Sync bookkeeping (version 3). Triggers on the six tables above write one row here per changed
+ * row, unless a pull is being applied (sync_state.applying = 1). See [SyncSchema].
+ */
+
+/** A row changed since the last push. One per row: a newer change replaces it with a new [seq]. */
+@Entity(tableName = "pending_change", indices = [Index("table_name", "row_id", unique = true)])
+data class PendingChangeEntity(
+    @PrimaryKey(autoGenerate = true) val seq: Long = 0,
+    @ColumnInfo(name = "table_name") val tableName: String,
+    @ColumnInfo(name = "row_id") val rowId: String,
+    @ColumnInfo(name = "changed_at") val changedAt: Long,
+)
+
+/** One row (id 1): the pull cursor and whether a pull is being applied. */
+@Entity(tableName = "sync_state")
+data class SyncStateEntity(
+    @PrimaryKey val id: Int = 1,
+    val cursor: Long = 0,
+    @ColumnInfo(defaultValue = "0") val applying: Int = 0,
+)

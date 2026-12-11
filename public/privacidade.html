@@ -14,41 +14,80 @@
   p, li { color: #c9cbd2; }
   a { color: #ff8a3d; }
   ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid #23262c; color: #c9cbd2; }
+  th { color: #e7e8ec; font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
 <h1>Política de privacidade do Treino</h1>
 
-<p>O Treino é um aplicativo Android para registrar treinos de academia: exercícios, séries, cargas, repetições, tempos e notas. Esta política explica o que acontece com essas informações.</p>
+<p>O Treino é um aplicativo Android para registrar treinos de academia: exercícios, séries, cargas, repetições, tempos e notas. Ele funciona inteiro no aparelho, sem conta. Quem entra numa conta passa a ter os treinos guardados também no servidor do Treino, para sincronizar com outro celular e, se quiser, para consultar e ajustar os treinos pelo Claude. Esta política explica o que acontece com essas informações nos dois casos.</p>
 
 <h2>Quem é o responsável</h2>
-<p>O Treino é desenvolvido e publicado por Charles Ferreira, pessoa física. Dúvidas e pedidos sobre privacidade podem ser enviados para <a href="mailto:charles6286@gmail.com">charles6286@gmail.com</a>.</p>
+<p>O Treino é desenvolvido e publicado por Charles Ferreira, pessoa física, que é o controlador dos dados. Dúvidas e pedidos sobre privacidade podem ser enviados para <a href="mailto:charles6286@gmail.com">charles6286@gmail.com</a>.</p>
 
-<h2>Quais dados o app guarda</h2>
-<p>O app guarda apenas o que você registra nele: os treinos montados, os exercícios e o equipamento de cada um, as séries com carga e repetições, os tempos, as datas e horários de cada treino e as notas do dia. Guarda também as preferências de som e vibração do descanso.</p>
-<p>O app não pede nome, e-mail, conta ou login, e não usa a localização, a câmera, os contatos nem qualquer outro dado do aparelho.</p>
+<h2>Quais dados são tratados</h2>
+<p><strong>Os treinos.</strong> O que você registra: os treinos montados, os exercícios e o equipamento de cada um, as séries com carga e repetições, os tempos e distâncias, as datas e horários de cada treino e as notas do dia. O app guarda também as preferências de som e vibração do descanso, que nunca saem do aparelho.</p>
+<p><strong>A conta, só se você entrar.</strong> O e-mail, o nome que a conta Google informa (quando o login é pelo Google) e o identificador da sua conta Google ou do login por e-mail. Para o login por código, o servidor guarda o código de forma cifrada e registra cada envio com o e-mail, o endereço IP e a hora, para limitar tentativas. As sessões do app e do Claude são guardadas também de forma cifrada.</p>
+<p><strong>Registros de acesso.</strong> Como todo serviço na internet, o servidor registra cada acesso: data e hora, endereço IP, o caminho chamado e o resultado.</p>
+<p>O app não usa a localização, a câmera, os contatos nem outros dados do aparelho, e não tem anúncios, ferramentas de análise de uso nem relatórios de erro.</p>
 
-<h2>Onde os dados ficam</h2>
-<p>Tudo fica num banco de dados dentro do próprio aparelho. O app não tem acesso à internet: ele não envia nenhum dado para nós ou para terceiros, e não usa anúncios, ferramentas de análise de uso nem relatórios de erro. O backup automático do Android está desligado para o Treino, então os dados também não são copiados para a sua conta Google.</p>
+<h2>Para que e com qual base legal</h2>
+<p>Os treinos e a conta servem para entregar o que você pediu ao entrar: guardar os treinos no servidor, sincronizá-los entre aparelhos e atender o Claude quando você o conecta. A base legal é a execução do serviço que você contratou ao criar a conta (Lei 13.709/2018, art. 7º, V). Os registros de envio de código e de acesso servem para a segurança do serviço, contra abuso e tentativas de acesso indevido, com base no legítimo interesse (art. 7º, IX). Só os e-mails autorizados pelo responsável conseguem criar uma conta.</p>
 
-<h2>Backup que você exporta</h2>
-<p>Em Perfil, Backup, você pode exportar os seus dados para um arquivo. O arquivo é salvo onde você escolher no momento da exportação (no aparelho, no Google Drive ou em outro app de arquivos), e a partir daí fica sob as regras do lugar escolhido. Importar um arquivo funciona da mesma forma: o app só lê o arquivo que você selecionar.</p>
+<h2>O login por e-mail</h2>
+<p>No login por e-mail, o servidor envia um código de 6 dígitos para o endereço informado. O código vale 10 minutos e aceita 5 tentativas. São no máximo 5 envios por hora para o mesmo e-mail e 20 para o mesmo endereço IP. O e-mail com o código é enviado pela Resend.</p>
 
-<h2>Permissões</h2>
-<p>O app pede permissão para mostrar notificações, usar alarmes exatos, vibrar e manter o aparelho ativo durante o descanso entre séries. Elas servem só para avisar o fim do descanso na hora certa, mesmo com a tela bloqueada, e para tocar o som desse aviso. Nenhuma delas coleta dados.</p>
+<h2>Sem conta</h2>
+<p>Sem entrar numa conta, tudo fica num banco de dados dentro do aparelho e nada é enviado para o servidor ou para terceiros. O backup automático do Android está desligado para o Treino, então os dados também não são copiados para a sua conta Google. Em Perfil, Backup, você pode exportar os dados para um arquivo, que fica onde você escolher e sob as regras desse lugar.</p>
+
+<h2>Quem recebe os dados e onde</h2>
+<p>O responsável não vende nem compartilha os seus dados. Os fornecedores abaixo tratam os dados em nome do Treino, só para prestar o serviço.</p>
+<table>
+<tr><th>Fornecedor</th><th>O que faz</th><th>Onde</th></tr>
+<tr><td>Google Cloud (Google)</td><td>Roda o servidor e guarda os registros de acesso</td><td>Servidor em São Paulo; registros de acesso podem ficar em outros países</td></tr>
+<tr><td>Neon</td><td>Banco de dados com a conta e os treinos</td><td>São Paulo (AWS)</td></tr>
+<tr><td>Resend</td><td>Envia o e-mail com o código de login</td><td>Estados Unidos</td></tr>
+<tr><td>Google</td><td>Confirma a sua identidade no login com o Google</td><td>Conforme a política do Google</td></tr>
+<tr><td>Anthropic</td><td>Só se você conectar o Treino ao Claude: o Claude lê e altera os seus treinos quando você pede numa conversa</td><td>Estados Unidos</td></tr>
+</table>
+<p>A transferência para fora do Brasil acontece porque é necessária para executar o serviço que você pediu (art. 33, IX, da mesma lei). O que você conversa com o Claude segue a política de privacidade da Anthropic.</p>
 
 <h2>Por quanto tempo</h2>
-<p>Os dados ficam no aparelho até você apagá-los. No app você apaga uma série, um dia ou um treino; para apagar tudo, desinstale o Treino ou limpe o armazenamento dele nas configurações do Android. Arquivos de backup exportados continuam onde você os salvou até você apagá-los.</p>
+<table>
+<tr><th>Dado</th><th>Prazo</th></tr>
+<tr><td>Treinos no aparelho</td><td>Até você apagar no app ou desinstalar o Treino</td></tr>
+<tr><td>Conta e treinos no servidor</td><td>Até você apagar a conta</td></tr>
+<tr><td>Código de login</td><td>10 minutos, ou até ser usado</td></tr>
+<tr><td>Registro de envio de código (e-mail, IP e hora)</td><td>24 horas; é apagado no primeiro pedido de código depois desse prazo</td></tr>
+<tr><td>Sessão do app</td><td>Deixa de valer após 1 ano sem uso; é apagada ao sair ou ao apagar a conta</td></tr>
+<tr><td>Sessão do Claude</td><td>30 dias; é apagada ao apagar a conta</td></tr>
+<tr><td>Registros de acesso do servidor</td><td>30 dias</td></tr>
+<tr><td>Cópia do banco para recuperação (Neon)</td><td>6 horas</td></tr>
+<tr><td>E-mails enviados (Resend)</td><td>30 dias, e mais 7 dias nas cópias de segurança da Resend</td></tr>
+<tr><td>Lista de e-mails autorizados a criar conta</td><td>Até o responsável tirar o e-mail; peça pelo e-mail acima</td></tr>
+</table>
+
+<h2>Como apagar a conta</h2>
+<p>No app, em Perfil, Apagar conta. Também dá para pedir pelo e-mail acima. Ao apagar a conta, a conta, os treinos guardados no servidor, as sessões e os códigos de login são apagados do banco na hora. A cópia de recuperação do banco deixa de ter esses dados em até 6 horas, os registros de acesso em até 30 dias e o e-mail do código na Resend em até 37 dias. Os treinos que estão no seu celular continuam nele, porque são seus: para apagá-los, desinstale o Treino ou limpe o armazenamento dele nas configurações do Android. Outro celular que esteja desligado ou sem internet também mantém a cópia dele até ser apagado da mesma forma.</p>
+<p>Sair da conta, em Perfil, Sair, só para a sincronização: a conta e os treinos continuam no servidor.</p>
 
 <h2>Seus direitos</h2>
-<p>Como nenhum dado sai do seu aparelho, nós não temos cópia das suas informações. Você consulta, corrige, exporta e apaga os seus dados diretamente no app e no aparelho, a qualquer momento. Para qualquer outro pedido previsto na Lei Geral de Proteção de Dados (Lei 13.709/2018), escreva para o e-mail acima.</p>
+<p>Você pode confirmar quais dados o Treino tem sobre você, acessá-los, corrigi-los, levá-los para outro serviço, pedir que sejam apagados e saber com quem foram compartilhados. A maior parte disso você faz no próprio app: corrige e apaga treinos, exporta tudo em Perfil, Backup, e apaga a conta. Para os demais pedidos previstos no art. 18 da Lei 13.709/2018, escreva para o e-mail acima.</p>
+
+<h2>Segurança</h2>
+<p>Toda comunicação com o servidor é cifrada (HTTPS). No celular, a sessão fica cifrada com uma chave do próprio aparelho. No servidor, os códigos de login e as sessões são guardados só de forma cifrada, e o banco garante que cada conta só acesse os próprios treinos.</p>
+
+<h2>Permissões</h2>
+<p>O app pede permissão para acessar a internet, usada só para o login e a sincronização, e para mostrar notificações, usar alarmes exatos, vibrar e manter o aparelho ativo durante o descanso entre séries. Essas últimas servem só para avisar o fim do descanso na hora certa, mesmo com a tela bloqueada.</p>
 
 <h2>Crianças</h2>
 <p>O Treino não é destinado a crianças.</p>
 
 <h2>Mudanças nesta política</h2>
-<p>Se o app passar a tratar dados de outra forma, esta página será atualizada antes da versão com a mudança chegar à Google Play.</p>
+<p>Se o Treino passar a tratar dados de outra forma, esta página será atualizada antes da versão com a mudança chegar à Google Play.</p>
 </main>
 </body>
 </html>
