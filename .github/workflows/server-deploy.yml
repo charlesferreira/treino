@@ -1,0 +1,120 @@
+name: Deploy server
+
+# The backend in server/ to Cloud Run (server/README.md). Only a push that changes server/ deploys;
+# the PWA's Pages deploy (deploy.yml) is separate. Tests run locally before the push; the image
+# build still compiles the code. Until GCP_PROJECT_ID is set, the job says so and stops.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '!server/**/*.md'
+      - '.github/workflows/server-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: server-deploy
+  cancel-in-progress: false
+
+env:
+  REGION: southamerica-east1
+  SERVICE: treino-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Configured?
+        id: ready
+        working-directory: .
+        run: |
+          if [ -z "${{ vars.GCP_PROJECT_ID }}" ]; then
+            echo "::warning::GCP_PROJECT_ID is not set: run server/scripts/gcp-bootstrap.sh (server/README.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.go == 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      # The schema moves before the code that needs it. The owner URL lives only in this secret.
+      - name: Apply pending migrations
+        if: steps.ready.outputs.go == 'true'
+        env:
+          DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
+        run: |
+          if [ -z "$DATABASE_OWNER_URL" ]; then
+            echo "::warning::DATABASE_OWNER_URL is not set; migrations were not applied."
+            exit 0
+          fi
+          npm ci --omit=dev
+          node src/db/migrate-cli.ts
+
+      - uses: google-github-actions/auth@v3
+        if: steps.ready.outputs.go == 'true'
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+        if: steps.ready.outputs.go == 'true'
+
+      - if: steps.ready.outputs.go == 'true'
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.ready.outputs.go == 'true'
+
+      - name: Build and push
+        if: steps.ready.outputs.go == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          push: true
+          tags: ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.SERVICE }}/${{ env.SERVICE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # No minimum instances: an idle service costs nothing. Max 2 caps a runaway.
+      - name: Deploy to Cloud Run
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image="$REGION-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/$SERVICE/$SERVICE:${{ github.sha }}" \
+            --project="${{ vars.GCP_PROJECT_ID }}" --region="$REGION" \
+            --no-invoker-iam-check \
+            --service-account="$SERVICE-run@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --set-secrets=APP_SECRETS=treino-secrets:latest \
+            --set-env-vars="PUBLIC_URL=${{ vars.PUBLIC_URL }},APP_VERSION=${{ github.sha }}" \
+            --memory=512Mi --cpu=1 --max-instances=2 --concurrency=40 --timeout=60s
+
+      - name: Check the new version is the one answering
+        if: steps.ready.outputs.go == 'true' && vars.PUBLIC_URL != ''
+        run: |
+          for attempt in 1 2 3 4 5; do
+            version=$(curl -fsS --max-time 10 "${{ vars.PUBLIC_URL }}/health" | jq -r '.version // empty') || version=''
+            [ "$version" = "${{ github.sha }}" ] && { echo "serving ${{ github.sha }}"; exit 0; }
+            echo "attempt $attempt: /health answered \"${version:-nothing}\""; sleep 10
+          done
+          echo "::error::/health is not serving ${{ github.sha }}"; exit 1
+
+      - name: Keep the 5 newest revisions
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          gcloud run revisions list --service="$SERVICE" --project="${{ vars.GCP_PROJECT_ID }}" --region="$REGION" \
+            --sort-by='~metadata.creationTimestamp' --format='value(metadata.name)' | tail -n +6 | \
+            xargs -r -n1 gcloud run revisions delete --project="${{ vars.GCP_PROJECT_ID }}" --region="$REGION" --quiet
